@@ -781,11 +781,20 @@ if ( ! function_exists( 'aavni_ba_setup' ) ) {
 	}
 	add_action( 'woocommerce_before_single_product', 'aavni_ba_single_breadcrumb_dedupe', 1 );
 
-	/** Product page: brand line only (WooCommerce shows the real star rating by itself when genuine reviews exist). */
+	/** Product page: brand & primary category eyebrow (replaces separate Brand + Category blocks). */
 	function aavni_ba_single_brand() {
-		echo '<div class="aavni-single-meta-row" style="display:flex; align-items:center; gap:16px; margin-bottom:12px; font-size:13.5px;">'
-			. '<div class="aavni-brand-by"><span style="color:var(--aavni-text-subtle);">' . esc_html__( 'Brand:', 'aavni' ) . '</span> '
-			. '<a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '" style="color:var(--aavni-terracotta); font-weight:600; text-decoration:underline;">AAVNI</a></div>'
+		global $product;
+		$cat_html = '';
+		if ( $product instanceof WC_Product ) {
+			$terms = get_the_terms( $product->get_id(), 'product_cat' );
+			if ( ! empty( $terms ) && ! is_wp_error( $terms ) ) {
+				$first_cat = reset( $terms );
+				$cat_html  = ' <span class="aavni-eyebrow-sep">&middot;</span> <a href="' . esc_url( get_term_link( $first_cat ) ) . '">' . esc_html( $first_cat->name ) . '</a>';
+			}
+		}
+		echo '<div class="aavni-single-meta-row">'
+			. '<a href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '">AAVNI</a>'
+			. $cat_html // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
 			. '</div>';
 	}
 	add_action( 'woocommerce_single_product_summary', 'aavni_ba_single_brand', 6 );
@@ -1050,7 +1059,7 @@ if ( ! function_exists( 'aavni_pp_setup' ) ) {
 		}
 		echo '</ul></div>';
 	}
-	add_action( 'woocommerce_single_product_summary', 'aavni_pp_delivery_info', 31 );
+	add_action( 'astra_woo_single_short_description_after', 'aavni_pp_delivery_info', 10 );
 
 	/** My Account order pages print item names without size: add it (display only). */
 	function aavni_pp_account_item_name( $name, $item ) {
@@ -1119,18 +1128,92 @@ if ( ! function_exists( 'aavni_sp_get_size_choices' ) ) {
 	}
 
 	/**
-	 * Clean single product title formatting (replaces harsh Amazon pipe bars with clean middots).
+	 * Split pipe-stuffed product title into crisp Title + clean 1-line Subtitle,
+	 * and set Astra's summary structure so Size & Add to Cart appear above the fold.
 	 */
-	function aavni_sp_clean_single_title() {
-		global $product;
-		$raw   = $product ? $product->get_name() : get_the_title();
-		$clean = preg_replace( '/\s*\|\s*/', ' · ', trim( $raw ) );
-		echo '<h1 class="product_title entry-title">' . esc_html( $clean ) . '</h1>';
+	function aavni_sp_parse_title( $raw_title ) {
+		$raw_title = trim( (string) $raw_title );
+		if ( false === strpos( $raw_title, '|' ) ) {
+			return array( 'title' => $raw_title, 'subtitle' => '' );
+		}
+		$parts = array_values( array_filter( array_map( 'trim', explode( '|', $raw_title ) ) ) );
+		if ( empty( $parts ) ) {
+			return array( 'title' => $raw_title, 'subtitle' => '' );
+		}
+		$main = $parts[0];
+		$sub_parts = array();
+		if ( ! empty( $parts[1] ) ) {
+			$sub_parts[] = $parts[1];
+		}
+		$last = end( $parts );
+		if ( count( $parts ) >= 3 && strlen( $last ) <= 24 && false === stripos( $main . ' ' . ( $parts[1] ?? '' ), $last ) && false === stripos( $last, 'size-' ) && false === stripos( $last, 'combo' ) ) {
+			$sub_parts[] = $last;
+		}
+		return array(
+			'title'    => $main,
+			'subtitle' => implode( ' · ', $sub_parts ),
+		);
 	}
-	add_action( 'init', function () {
-		remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_title', 5 );
-		add_action( 'woocommerce_single_product_summary', 'aavni_sp_clean_single_title', 5 );
-	}, 25 );
+
+	function aavni_sp_filter_astra_title( $title, $post_id = 0 ) {
+		$parsed = aavni_sp_parse_title( $title );
+		return $parsed['title'];
+	}
+
+	add_action( 'astra_woo_single_title_before', function () {
+		add_filter( 'the_title', 'aavni_sp_filter_astra_title', 20, 2 );
+	} );
+
+	add_action( 'astra_woo_single_title_after', function () {
+		remove_filter( 'the_title', 'aavni_sp_filter_astra_title', 20 );
+		global $product;
+		if ( $product instanceof WC_Product ) {
+			$parsed = aavni_sp_parse_title( $product->get_name() );
+			if ( ! empty( $parsed['subtitle'] ) ) {
+				echo '<p class="aavni-sp-subtitle">' . esc_html( $parsed['subtitle'] ) . '</p>';
+			}
+		}
+	} );
+
+	/**
+	 * Reorder Astra single product summary cleanly:
+	 * Title -> Ratings -> Price -> Size & Add to Cart -> Short Desc -> Delivery -> SKU Meta.
+	 */
+	add_filter( 'astra_woo_single_product_structure', function ( $structure ) {
+		return array( 'title', 'ratings', 'price', 'add_cart', 'short_desc', 'meta' );
+	}, 20 );
+
+	/**
+	 * Format ALL-CAPS bullet lines (e.g. "PREMIUM COTTON FABRIC: ...") in product details tab cleanly.
+	 */
+	add_filter( 'the_content', function ( $content ) {
+		if ( ! is_product() || ! in_the_loop() && ! doing_action( 'woocommerce_product_tabs' ) ) {
+			// Check if we're rendering inside WooCommerce description tab.
+			if ( ! doing_action( 'woocommerce_product_description_heading' ) && false === strpos( $content, 'PREMIUM' ) && false === strpos( $content, ':' ) ) {
+				return $content;
+			}
+		}
+		if ( is_product() && preg_match( '/[A-Z][A-Z\s\-]{4,35}:\s/', wp_strip_all_tags( $content ) ) ) {
+			$plain_lines = preg_split( '/<br\s*\/?>|\r\n|\r|\n/', $content );
+			$items       = array();
+			foreach ( $plain_lines as $line ) {
+				$text = trim( wp_strip_all_tags( $line ) );
+				if ( '' === $text ) {
+					continue;
+				}
+				if ( preg_match( '/^([A-Z][A-Z0-9\s\-&\/]{2,40}):\s*(.+)$/u', $text, $m ) ) {
+					$label   = ucwords( strtolower( trim( $m[1] ) ) );
+					$items[] = '<li><strong>' . esc_html( $label ) . ':</strong> ' . esc_html( trim( $m[2] ) ) . '</li>';
+				} else {
+					$items[] = '<li>' . esc_html( $text ) . '</li>';
+				}
+			}
+			if ( ! empty( $items ) ) {
+				return '<ul class="aavni-sp-feature-list">' . implode( '', $items ) . '</ul>';
+			}
+		}
+		return $content;
+	}, 20 );
 
 	/**
 	 * Render clean S - XXL size pills on simple purchasable products.
