@@ -241,13 +241,13 @@ class AAVNI_Admin_Storefront {
     public static function get_branding() {
         return [
             'tagline'         => get_option('aavni_store_tagline', 'Dress To Express • Live To Impress'),
-            'care_phone'      => get_option('aavni_store_care_phone', '+91 9828103222'),
+            'care_phone'      => get_option('aavni_store_care_phone', '+91 8769400610'),
             'support_email'   => get_option('aavni_store_support_email', 'care@aavniclothing.com'),
             'operating_hours' => get_option('aavni_store_operating_hours', 'Mon - Sat: 10:00 AM - 7:00 PM IST'),
             'instagram'       => get_option('aavni_social_instagram', 'https://instagram.com/aavniclothing'),
             'facebook'        => get_option('aavni_social_facebook', 'https://facebook.com/aavniclothing'),
             'pinterest'       => get_option('aavni_social_pinterest', 'https://pinterest.com/aavniclothing'),
-            'whatsapp'        => get_option('aavni_social_whatsapp', 'https://wa.me/919828103222'),
+            'whatsapp'        => get_option('aavni_social_whatsapp', 'https://wa.me/918769400610'),
             'copyright'       => get_option('aavni_footer_copyright', 'AAVNI. All rights reserved. Registered Indian Apparel Brand.'),
         ];
     }
@@ -471,7 +471,7 @@ class AAVNI_Admin_Storefront {
             $copyright  = sanitize_text_field($_POST['footer_copyright'] ?? '');
 
             update_option('aavni_store_tagline', $tagline ?: 'Dress To Express • Live To Impress');
-            update_option('aavni_store_care_phone', $phone ?: '+91 9828103222');
+            update_option('aavni_store_care_phone', $phone ?: '+91 8769400610');
             update_option('aavni_store_support_email', $email ?: 'care@aavniclothing.com');
             update_option('aavni_store_operating_hours', $hours ?: 'Mon - Sat: 10:00 AM - 7:00 PM IST');
             update_option('aavni_social_instagram', $instagram);

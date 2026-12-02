@@ -201,32 +201,32 @@ function aavni_custom_product_tabs($tabs) {
 function aavni_brand_tab_content() {
     ?>
     <div class="aavni-brand-tab-body">
-        <div style="max-width:850px; margin:0 auto;">
-            <div style="text-align:center; margin-bottom:30px;">
-                <span style="font-size:12px; letter-spacing:0.15em; text-transform:uppercase; color:var(--aavni-gold); font-weight:700;">Artisanal Heritage</span>
-                <h3 style="font-family:var(--font-heading); font-size:26px; color:var(--aavni-text); margin:8px 0;">Thoughtfully Crafted for Grace, Breathability & Daily Ease</h3>
-                <p style="font-size:15px; color:var(--aavni-text-muted); line-height:1.8;">
-                    Born in the culturally vibrant craft capital of Jaipur, AAVNI combines centuries-old Rajasthani block motifs with chic modern cuts. Every long kurti is tailored using natural, breathable pure cotton fabrics specifically chosen for warm climates.
+        <div style="max-width:860px; margin:0 auto;">
+            <div style="margin-bottom:24px;">
+                <span style="font-size:11.5px; letter-spacing:0.12em; text-transform:uppercase; color:var(--aavni-terracotta); font-weight:700;">Artisanal Heritage</span>
+                <h3 style="font-family:var(--font-body); font-size:22px; font-weight:600; color:var(--aavni-text); margin:6px 0 10px;">Thoughtfully Crafted for Breathability &amp; Daily Comfort</h3>
+                <p style="font-size:14.5px; color:var(--aavni-text-muted); line-height:1.75; margin:0;">
+                    Born in Jaipur, AAVNI blends timeless Rajasthani print traditions with effortless modern silhouettes. Each garment is stitched from breathable, skin-friendly cotton designed specifically for everyday Indian weather.
                 </p>
             </div>
 
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px; margin-top:24px;">
-                <div style="background:#FAF8F5; border:1px solid #EBE7DF; padding:24px; border-radius:8px;">
-                    <h4 style="font-family:var(--font-heading); font-size:18px; color:var(--aavni-terracotta); margin-bottom:8px;">1. 100% Pure Cambric Cotton</h4>
-                    <p style="font-size:14px; color:var(--aavni-text-muted); line-height:1.7; margin:0;">
-                        Finely woven 60s combed cotton yarn that allows air circulation, prevents sweat buildup, and feels feather-light against sensitive skin.
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:18px;">
+                <div style="background:#FAF8F5; border:1px solid #EBE7DF; padding:20px; border-radius:8px;">
+                    <h4 style="font-family:var(--font-body); font-size:15.5px; font-weight:600; color:var(--aavni-text); margin:0 0 6px;">100% Pure Breathable Cotton</h4>
+                    <p style="font-size:13.5px; color:var(--aavni-text-muted); line-height:1.65; margin:0;">
+                        Soft, finely woven cotton yarn that allows continuous airflow and stays feather-light on sensitive skin all day.
                     </p>
                 </div>
-                <div style="background:#FAF8F5; border:1px solid #EBE7DF; padding:24px; border-radius:8px;">
-                    <h4 style="font-family:var(--font-heading); font-size:18px; color:var(--aavni-terracotta); margin-bottom:8px;">2. Adjustable Halter Tie-Up</h4>
-                    <p style="font-size:14px; color:var(--aavni-text-muted); line-height:1.7; margin:0;">
-                        Customizable back neck string with handcrafted artisanal tassels. Easily adjust the tightness and neck drop to your personal comfort level.
+                <div style="background:#FAF8F5; border:1px solid #EBE7DF; padding:20px; border-radius:8px;">
+                    <h4 style="font-family:var(--font-body); font-size:15.5px; font-weight:600; color:var(--aavni-text); margin:0 0 6px;">Tailored Everyday Fit</h4>
+                    <p style="font-size:13.5px; color:var(--aavni-text-muted); line-height:1.65; margin:0;">
+                        Thoughtful proportions and pre-shrunk finishing ensure a flattering drape for workdays, college, or relaxed home lounging.
                     </p>
                 </div>
-                <div style="background:#FAF8F5; border:1px solid #EBE7DF; padding:24px; border-radius:8px;">
-                    <h4 style="font-family:var(--font-heading); font-size:18px; color:var(--aavni-terracotta); margin-bottom:8px;">3. Colorfast Natural Dyes</h4>
-                    <p style="font-size:14px; color:var(--aavni-text-muted); line-height:1.7; margin:0;">
-                        Printed with skin-safe, fade-resistant dyes that retain their rich luster and warm tones even after repeated home machine washes.
+                <div style="background:#FAF8F5; border:1px solid #EBE7DF; padding:20px; border-radius:8px;">
+                    <h4 style="font-family:var(--font-body); font-size:15.5px; font-weight:600; color:var(--aavni-text); margin:0 0 6px;">Colorfast Easy-Care Dyes</h4>
+                    <p style="font-size:13.5px; color:var(--aavni-text-muted); line-height:1.65; margin:0;">
+                        Crafted with skin-safe dyes engineered to retain crisp tones and clean finish even after regular home washes.
                     </p>
                 </div>
             </div>

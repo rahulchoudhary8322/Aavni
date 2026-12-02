@@ -31,7 +31,7 @@ class AAVNI_New_Order_Notification {
     const EMAIL_OPTION    = 'aavni_owner_notification_email';
 
     /** Default owner email */
-    const DEFAULT_EMAIL   = 'rahulchoudhary8322@gmail.com';
+    const DEFAULT_EMAIL   = 'bnmalegaon@gmail.com';
 
     /**
      * Register all hooks. Called once from AAVNI_Admin_Core::init().
@@ -482,7 +482,7 @@ class AAVNI_New_Order_Notification {
     <tr>
       <td style="padding:16px 32px; text-align:center; font-size:11.5px; color:#888;">
         <p style="margin:0 0 4px;">AAVNI Handcrafted Ethnic &amp; Contemporary Wear · Jaipur, Rajasthan, India · PIN 302001</p>
-        <p style="margin:0;">Care: <?php echo esc_html( get_option( 'aavni_store_care_phone', '+91 9828103222' ) ); ?> &bull; <?php echo esc_html( get_option( 'aavni_store_support_email', 'care@aavniclothing.com' ) ); ?></p>
+        <p style="margin:0;">Care: <?php echo esc_html( get_option( 'aavni_store_care_phone', '+91 8769400610' ) ); ?> &bull; <?php echo esc_html( get_option( 'aavni_store_support_email', 'care@aavniclothing.com' ) ); ?></p>
       </td>
     </tr>
   </table>
@@ -555,7 +555,7 @@ class AAVNI_New_Order_Notification {
         $lines[] = '';
         $lines[] = '========================================';
         $lines[] = 'AAVNI Handcrafted Ethnic & Contemporary Wear · Jaipur';
-        $lines[] = get_option( 'aavni_store_care_phone', '+91 9828103222' );
+        $lines[] = get_option( 'aavni_store_care_phone', '+91 8769400610' );
         $lines[] = '========================================';
 
         return implode( "\n", $lines );
@@ -591,6 +591,14 @@ class AAVNI_New_Order_Notification {
         $phpmailer->Port       = $smtp_port;
         $phpmailer->SMTPSecure = ( $smtp_enc === 'ssl' ) ? 'ssl' : 'tls';
         $phpmailer->CharSet    = 'UTF-8';
+
+        // MAIL-001 Hardening: Fallback for invalid local domains (e.g. admin@aavni.local or wordpress@localhost)
+        if ( empty( $phpmailer->From ) || strpos( $phpmailer->From, '.local' ) !== false || strpos( $phpmailer->From, 'wordpress@' ) !== false ) {
+            $phpmailer->From = $smtp_user;
+        }
+        if ( empty( $phpmailer->FromName ) || $phpmailer->FromName === 'WordPress' ) {
+            $phpmailer->FromName = 'AAVNI';
+        }
     }
 
     /* =========================================================

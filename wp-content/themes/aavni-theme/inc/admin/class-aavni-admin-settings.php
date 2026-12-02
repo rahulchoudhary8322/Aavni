@@ -37,7 +37,7 @@ class AAVNI_Admin_Settings {
 
             update_option('aavni_store_legal_name', $brand_name ?: 'AAVNI Handcrafted Ethnic & Contemporary Wear');
             update_option('aavni_store_gstin', $gstin ?: '08AAACA1234A1Z5');
-            update_option('aavni_store_care_phone', $phone ?: '+91 9828103222');
+            update_option('aavni_store_care_phone', $phone ?: '+91 8769400610');
             update_option('aavni_store_support_email', $email ?: 'care@aavniclothing.com');
             update_option('aavni_store_return_days', $return_days ?: 7);
 
@@ -75,7 +75,7 @@ class AAVNI_Admin_Settings {
 
         $legal_name = get_option('aavni_store_legal_name', 'AAVNI Handcrafted Ethnic & Contemporary Wear');
         $gstin = get_option('aavni_store_gstin', '08AAACA1234A1Z5');
-        $care_phone = get_option('aavni_store_care_phone', '+91 9828103222');
+        $care_phone = get_option('aavni_store_care_phone', '+91 8769400610');
         $support_email = get_option('aavni_store_support_email', 'care@aavniclothing.com');
         $return_days = get_option('aavni_store_return_days', 7);
         ?>

@@ -141,9 +141,19 @@
                                 <?php echo $_product->get_image(array(64, 80)); ?>
                             </div>
                             <div style="flex-grow: 1;">
-                                <h4 style="font-size: 14px; margin: 0 0 6px 0;">
+                                <h4 style="font-size: 14px; margin: 0 0 4px 0;">
                                     <a href="<?php echo esc_url($product_permalink); ?>" style="color: var(--aavni-text);"><?php echo wp_kses_post($_product->get_name()); ?></a>
                                 </h4>
+                                <?php if (!empty($cart_item['aavni_selected_size'])) : ?>
+                                    <div style="font-size: 12px; color: var(--aavni-terracotta); font-weight: 600; margin-bottom: 4px;">
+                                        Size: <?php echo esc_html($cart_item['aavni_selected_size']); ?>
+                                    </div>
+                                <?php else : ?>
+                                    <?php $item_data_html = wc_get_formatted_cart_item_data($cart_item, true); ?>
+                                    <?php if (!empty($item_data_html)) : ?>
+                                        <div style="font-size: 12px; color: var(--aavni-text-muted); margin-bottom: 4px;"><?php echo wp_kses_post($item_data_html); ?></div>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                                 <div style="font-size: 13px; color: var(--aavni-text-muted);">
                                     Qty: <?php echo esc_html($cart_item['quantity']); ?> &times; <?php echo WC()->cart->get_product_price($_product); ?>
                                 </div>
@@ -188,6 +198,7 @@
             <h3 class="aavni-section-title" style="font-size: 26px; margin-bottom: 6px;">Women's Ethnic Wear Size Guide</h3>
             <p style="color: var(--aavni-text-muted); font-size: 14px;">All measurements are in inches. Pure cotton garment measurements are tailored with a relaxed, comfortable ease.</p>
         </div>
+        <div class="aavni-size-table-wrap" style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; margin-top: 16px;">
         <table class="aavni-size-table">
             <thead>
                 <tr>
@@ -243,6 +254,7 @@
                 </tr>
             </tbody>
         </table>
+        </div>
         <div style="margin-top: 24px; font-size: 13px; color: var(--aavni-text-muted); background: var(--aavni-bg); padding: 14px; border-radius: 4px;">
             <strong>Measuring Tips:</strong> Measure around the fullest part of your bust and hips while keeping the tape comfortably loose. For cotton fabrics, we suggest choosing your exact regular size.
         </div>
@@ -338,13 +350,13 @@
     </button>
 </nav>
 
-<!-- Floating WhatsApp Support Widget (Direct to 9828103222) -->
-<a href="https://wa.me/919828103222?text=Hello%20AAVNI%2C%20I%20have%20an%20inquiry%20about%20your%20collection." 
+<!-- Floating WhatsApp Support Widget (Direct to 8769400610) -->
+<a href="https://wa.me/918769400610?text=Hello%20AAVNI%2C%20I%20have%20an%20inquiry%20about%20your%20collection." 
    class="aavni-whatsapp-float" 
    target="_blank" 
    rel="noopener noreferrer" 
-   aria-label="Chat with AAVNI on WhatsApp (9828103222)"
-   title="Chat on WhatsApp: 9828103222">
+   aria-label="Chat with AAVNI on WhatsApp (8769400610)"
+   title="Chat on WhatsApp: 8769400610">
     <span class="aavni-whatsapp-pulse"></span>
     <span class="aavni-whatsapp-tooltip">Chat with us</span>
     <div class="aavni-whatsapp-icon-wrap">

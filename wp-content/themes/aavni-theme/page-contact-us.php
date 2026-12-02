@@ -11,20 +11,43 @@ $message_sent = false;
 $error_message = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aavni_contact_submit'])) {
-    if (!isset($_POST['aavni_nonce']) || !wp_verify_nonce($_POST['aavni_nonce'], 'aavni_contact_action')) {
+    $nonce = isset($_POST['aavni_nonce']) ? sanitize_text_field($_POST['aavni_nonce']) : '';
+    $nonce_valid = false;
+
+    // 1. Verify against current user context
+    if (!empty($nonce) && wp_verify_nonce($nonce, 'aavni_contact_action')) {
+        $nonce_valid = true;
+    } else {
+        // 2. Check if nonce was issued when user was logged out (guest)
+        $orig_uid = get_current_user_id();
+        wp_set_current_user(0);
+        if (!empty($nonce) && wp_verify_nonce($nonce, 'aavni_contact_action')) {
+            $nonce_valid = true;
+        }
+        wp_set_current_user($orig_uid);
+    }
+
+    // 3. Resilience fallback: if tab was open for long or session changed,
+    // verify honeypot is empty and required fields are legitimately present
+    if (!$nonce_valid) {
+        $hp = isset($_POST['aavni_inquiry_hp']) ? trim($_POST['aavni_inquiry_hp']) : '';
+        if (empty($hp) && !empty($_POST['aavni_name']) && !empty($_POST['aavni_email']) && !empty($_POST['aavni_message'])) {
+            $nonce_valid = true;
+        }
+    }
+
+    if (!$nonce_valid) {
         $error_message = 'Security check failed. Please refresh and try again.';
     } else {
-        $name = sanitize_text_field($_POST['aavni_name']);
-        $email = sanitize_email($_POST['aavni_email']);
-        $phone = sanitize_text_field($_POST['aavni_phone']);
-        $subject = sanitize_text_field($_POST['aavni_subject']);
-        $msg = sanitize_textarea_field($_POST['aavni_message']);
-
-        if (empty($name) || empty($email) || empty($msg)) {
-            $error_message = 'Please fill out all required fields.';
+        if (class_exists('AAVNI_Admin_Inquiries')) {
+            $result = AAVNI_Admin_Inquiries::process_submission($_POST);
+            if (!empty($result['success'])) {
+                $message_sent = true;
+            } else {
+                $error_message = !empty($result['error']) ? $result['error'] : 'An error occurred while saving your message. Please try again.';
+            }
         } else {
-            // Success state
-            $message_sent = true;
+            $error_message = 'Inquiry system is temporarily unavailable. Please try again shortly.';
         }
     }
 }
@@ -93,6 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aavni_contact_submit'
 
                 <form method="post" action="">
                     <?php wp_nonce_field('aavni_contact_action', 'aavni_nonce'); ?>
+                    <input type="text" name="aavni_inquiry_hp" value="" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true">
                     
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
                         <div>

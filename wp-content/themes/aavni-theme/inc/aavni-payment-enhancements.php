@@ -116,7 +116,7 @@ function aavni_render_checkout_trust_badges() {
             <span class="aavni-trust-icon">💬</span>
             <div class="aavni-trust-info">
                 <strong>Instant WhatsApp Help</strong>
-                <span>+91 9828103222 (9 AM - 9 PM)</span>
+                <span>+91 8769400610 (9 AM - 9 PM)</span>
             </div>
         </div>
     </div>

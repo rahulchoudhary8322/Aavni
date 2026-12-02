@@ -193,6 +193,31 @@ class AAVNI_Admin_Support {
                 </a>
             </div>
 
+            <?php
+            $inquiries_table_chk = $wpdb->prefix . 'aavni_inquiries';
+            $inq_count = 0;
+            if ($wpdb->get_var("SHOW TABLES LIKE '{$inquiries_table_chk}'") === $inquiries_table_chk) {
+                $inq_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$inquiries_table_chk} WHERE status = 'unread'");
+            }
+            if ($inq_count > 0) :
+                $inq_url = (!is_admin() || (function_exists('is_page') && is_page('admin-portal')))
+                    ? add_query_arg(['tab' => 'inquiries'], home_url('/admin-portal/'))
+                    : admin_url('admin.php?page=aavni-inquiries');
+            ?>
+                <div style="background: #FFFDF9; border: 1px solid var(--aavni-admin-gold); border-left: 4px solid var(--aavni-admin-terracotta); border-radius: 8px; padding: 14px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.04);">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 22px;">✉️</span>
+                        <div>
+                            <strong style="font-size: 14.5px; color: var(--aavni-admin-dark);"><?php echo $inq_count; ?> New Contact Form <?php echo $inq_count === 1 ? 'Inquiry' : 'Inquiries'; ?> Received</strong>
+                            <div style="font-size: 12px; color: var(--aavni-admin-muted);">Direct messages submitted by customers via the AAVNI Contact Us page.</div>
+                        </div>
+                    </div>
+                    <a href="<?php echo esc_url($inq_url); ?>" class="aavni-btn aavni-btn-primary aavni-btn-sm" style="text-decoration:none;">
+                        View Customer Inquiries &rarr;
+                    </a>
+                </div>
+            <?php endif; ?>
+
             <!-- Main Support Desk Layout: 2-Columns (List on left, Conversation thread on right) -->
             <div class="aavni-grid-2" style="grid-template-columns: 1.2fr 1fr;">
                 <!-- Left Column: Tickets Queue -->

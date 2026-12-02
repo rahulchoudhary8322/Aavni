@@ -177,7 +177,7 @@ class AAVNI_Admin_Notifications {
                 </div>
                 <div class="email-footer">
                     <p style="margin: 0 0 6px;">Handcrafted Ethnic & Contemporary Wear &bull; Jaipur, Rajasthan, India</p>
-                    <p style="margin: 0;">Care Helpline: +91 9828103222 &bull; Email: care@aavniclothing.com</p>
+                    <p style="margin: 0;">Care Helpline: +91 8769400610 &bull; Email: care@aavniclothing.com</p>
                 </div>
             </div>
         </body>

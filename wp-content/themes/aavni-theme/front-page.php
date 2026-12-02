@@ -36,18 +36,27 @@ $nightwear_img = $upload_dir['baseurl'] . '/aavni/nightwear-1.jpg';
             <div class="aavni-hero-slides-wrapper" id="aavniHeroWrapper">
                 
                 <?php foreach ($active_slides as $idx => $slide) :
+                    $op = isset($slide['overlay_opacity']) && $slide['overlay_opacity'] !== '' ? floatval($slide['overlay_opacity']) / 100 : 0.4;
                     $overlay_style = '';
-                    if (isset($slide['overlay_opacity']) && $slide['overlay_opacity'] !== '') {
-                        $op = floatval($slide['overlay_opacity']) / 100;
-                        $op_left = min(0.88, max(0.55, $op * 1.6));
-                        $op_mid  = min(0.60, max(0.25, $op * 1.1));
+                    if ($op > 0) {
+                        $op_left = min(0.88, max(0.35, $op * 1.6));
+                        $op_mid  = min(0.60, max(0.18, $op * 1.1));
                         $overlay_style = 'background: linear-gradient(90deg, rgba(27, 24, 22, ' . esc_attr($op_left) . ') 0%, rgba(27, 24, 22, ' . esc_attr($op_mid) . ') 48%, rgba(27, 24, 22, 0.08) 82%, rgba(27, 24, 22, 0) 100%);';
                     }
+                    $has_content = !empty($slide['tagline']) || !empty($slide['title']) || !empty($slide['desc']) || !empty($slide['btn1_text']) || !empty($slide['btn2_text']);
+                    $slide_target_url = !empty($slide['btn1_url']) ? $slide['btn1_url'] : home_url('/shop/');
                 ?>
                     <div class="aavni-hero-slide <?php echo $idx === 0 ? 'active' : ''; ?>" data-slide-index="<?php echo esc_attr($idx); ?>">
                         <div class="aavni-hero-slide-bg">
-                            <img src="<?php echo esc_url($slide['image_url']); ?>" alt="<?php echo esc_attr($slide['title']); ?>" class="aavni-hero-banner-img">
+                            <?php if (!$has_content && !empty($slide_target_url)) : ?>
+                                <a href="<?php echo esc_url($slide_target_url); ?>" class="aavni-hero-banner-link" aria-label="Explore AAVNI Collection">
+                                    <img src="<?php echo esc_url($slide['image_url']); ?>" alt="<?php echo esc_attr(!empty($slide['title']) ? $slide['title'] : 'AAVNI Hero Collection'); ?>" class="aavni-hero-banner-img">
+                                </a>
+                            <?php else : ?>
+                                <img src="<?php echo esc_url($slide['image_url']); ?>" alt="<?php echo esc_attr($slide['title']); ?>" class="aavni-hero-banner-img">
+                            <?php endif; ?>
                         </div>
+                        <?php if ($has_content && $op > 0) : ?>
                         <div class="aavni-hero-overlay" <?php if (!empty($overlay_style)) echo 'style="' . $overlay_style . '"'; ?>>
                             <div class="aavni-hero-content">
                                 <?php if (!empty($slide['tagline'])) : ?>
@@ -78,6 +87,7 @@ $nightwear_img = $upload_dir['baseurl'] . '/aavni/nightwear-1.jpg';
                                 <?php endif; ?>
                             </div>
                         </div>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
 
@@ -173,7 +183,9 @@ $nightwear_img = $upload_dir['baseurl'] . '/aavni/nightwear-1.jpg';
             ?>
                     <div class="aavni-product-card">
                         <div class="aavni-pcard-media">
-                            <?php if ($product->is_on_sale()) : 
+                            <?php 
+                            $discount_pct = 0;
+                            if ($product->is_on_sale()) : 
                                 $regular_price = (float) $product->get_regular_price();
                                 $sale_price = (float) $product->get_sale_price();
                                 $discount_pct = ($regular_price > 0 && $sale_price > 0) ? round((($regular_price - $sale_price) / $regular_price) * 100) : 0;
@@ -196,14 +208,18 @@ $nightwear_img = $upload_dir['baseurl'] . '/aavni/nightwear-1.jpg';
                         <div class="aavni-pcard-content">
                             <span class="aavni-pcard-category"><?php echo wp_strip_all_tags($cats); ?></span>
                             <h3 class="aavni-pcard-title">
-                                <a href="<?php the_permalink(); ?>"><?php the_title(); ?></a>
+                                <a href="<?php the_permalink(); ?>"><?php echo esc_html(function_exists('aavni_format_card_title') ? aavni_format_card_title(get_the_title()) : get_the_title()); ?></a>
                             </h3>
                             <div class="aavni-pcard-price">
                                 <?php echo $product->get_price_html(); ?>
+                                <?php if (!empty($discount_pct) && $discount_pct > 0) : ?>
+                                    <span class="aavni-pcard-discount-tag"><?php echo esc_html($discount_pct . '% OFF'); ?></span>
+                                <?php endif; ?>
                             </div>
                             
                             <div style="margin-top: 14px; display: flex; gap: 8px;">
                                 <a href="<?php echo esc_url($product->add_to_cart_url()); ?>" data-quantity="1" class="aavni-btn aavni-btn-primary aavni-pcard-btn button add_to_cart_button ajax_add_to_cart" data-product_id="<?php echo esc_attr($product->get_id()); ?>" aria-label="<?php echo esc_attr($product->add_to_cart_description()); ?>" rel="nofollow">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
                                     Add to Bag
                                 </a>
                             </div>

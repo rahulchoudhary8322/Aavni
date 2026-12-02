@@ -41,7 +41,7 @@ if (!empty($announcement['enabled'])) :
             
             <!-- Mobile Toggle -->
             <button class="aavni-mobile-toggle" id="aavniMobileToggle" aria-label="Open Navigation Menu">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B1A18" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="3" y1="12" x2="21" y2="12"></line>
                     <line x1="3" y1="6" x2="21" y2="6"></line>
                     <line x1="3" y1="18" x2="21" y2="18"></line>
@@ -49,8 +49,8 @@ if (!empty($announcement['enabled'])) :
             </button>
 
             <!-- Brand Logo -->
-            <a href="<?php echo esc_url(home_url('/')); ?>" class="aavni-logo-wrap" style="display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0;">
-                <img src="<?php echo esc_url(aavni_get_logo_url()); ?>" alt="AAVNI Logo" class="aavni-logo-img" width="120" height="42" style="height: 42px !important; width: auto !important; max-width: 120px !important; max-height: 42px !important; object-fit: contain !important; flex-shrink: 0 !important; display: block !important;">
+            <a href="<?php echo esc_url(home_url('/')); ?>" class="aavni-logo-wrap" style="display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0;">
+                <img src="<?php echo esc_url(aavni_get_logo_url()); ?>" alt="AAVNI Logo" class="aavni-logo-img" width="120" height="42" style="object-fit: contain; flex-shrink: 0; display: block;">
                 <div class="aavni-logo-text-group" style="display: flex; flex-direction: column;">
                     <span class="aavni-brand-name">AAVNI</span>
                     <span class="aavni-brand-tagline"><?php echo esc_html(aavni_get_brand_tagline()); ?></span>
@@ -131,11 +131,11 @@ if (!empty($announcement['enabled'])) :
 <!-- Rich Mobile Navigation Drawer -->
 <div class="aavni-mobile-drawer" id="aavniMobileMenu">
     <div class="aavni-mobile-drawer-header">
-        <a href="<?php echo esc_url(home_url('/')); ?>" class="aavni-mobile-drawer-brand">
-            <img src="<?php echo esc_url(aavni_get_logo_url()); ?>" alt="AAVNI" class="aavni-mobile-drawer-logo">
-            <span class="aavni-mobile-drawer-title">AAVNI</span>
+        <a href="<?php echo esc_url(home_url('/')); ?>" class="aavni-mobile-drawer-brand" style="display: flex; align-items: center; gap: 8px; text-decoration: none; min-width: 0;">
+            <img src="<?php echo esc_url(aavni_get_logo_url()); ?>" alt="AAVNI" class="aavni-mobile-drawer-logo" style="height: 32px !important; max-height: 32px !important; width: auto !important; max-width: 90px !important; object-fit: contain !important; display: block !important; flex-shrink: 0 !important;">
+            <span class="aavni-mobile-drawer-title" style="font-family: var(--font-heading); font-size: 18px; font-weight: 700; letter-spacing: 0.08em; color: var(--aavni-text); white-space: nowrap;">AAVNI</span>
         </a>
-        <button id="aavniMobileMenuClose" class="aavni-mobile-drawer-close" aria-label="Close menu">&times;</button>
+        <button id="aavniMobileMenuClose" class="aavni-mobile-drawer-close" aria-label="Close menu" style="width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: none; border: none; font-size: 28px; line-height: 1; cursor: pointer; color: var(--aavni-text-subtle); flex-shrink: 0; padding: 0;">&times;</button>
     </div>
 
     <!-- Mobile User Welcome Card -->

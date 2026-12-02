@@ -145,6 +145,7 @@ $tabs = [
     'storefront'      => ['title' => 'Storefront & Slider',     'icon' => '🎨', 'subtitle' => 'Home Slider, Banners, Announcement Bar & Content'],
     'returns'         => ['title' => 'Returns & Exchanges',     'icon' => '🔄', 'subtitle' => 'Return Requests, Approvals & Pickups'],
     'support-tickets' => ['title' => 'Customer Support Desk',   'icon' => '💬', 'subtitle' => 'Helpdesk Inquiries, Tickets & Resolutions'],
+    'inquiries'       => ['title' => 'Customer Inquiries Hub',  'icon' => '✉️', 'subtitle' => 'Contact Us Messages & Direct Inquiries'],
     'customers'       => ['title' => 'Customer Directory',      'icon' => '👥', 'subtitle' => 'Customer Profiles, Order History & LTV'],
     'reviews'         => ['title' => 'Reviews Moderation',      'icon' => '⭐', 'subtitle' => 'Customer Feedback, Ratings & Approvals'],
     'coupons'         => ['title' => 'Coupons & Promotions',    'icon' => '🎟️', 'subtitle' => 'Discount Codes, Usage Limits & Campaigns'],
@@ -181,6 +182,13 @@ if ($can_access) {
     $tickets_table = $wpdb->prefix . 'aavni_support_tickets';
     if ($wpdb->get_var("SHOW TABLES LIKE '$tickets_table'") === $tickets_table) {
         $open_tickets_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM $tickets_table WHERE status IN ('open', 'in_progress')");
+    }
+
+    // 4. Contact Form Inquiries
+    $inquiries_table = $wpdb->prefix . 'aavni_inquiries';
+    $unread_inquiries_count = 0;
+    if ($wpdb->get_var("SHOW TABLES LIKE '$inquiries_table'") === $inquiries_table) {
+        $unread_inquiries_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM $inquiries_table WHERE status = 'unread'");
     }
 }
 ?>
@@ -836,6 +844,8 @@ if ($can_access) {
                             <span class="aavni-sidebar-badge is-warn"><?php echo esc_html($pending_returns_count); ?></span>
                         <?php elseif ($slug === 'support-tickets' && $open_tickets_count > 0) : ?>
                             <span class="aavni-sidebar-badge is-warn"><?php echo esc_html($open_tickets_count); ?></span>
+                        <?php elseif ($slug === 'inquiries' && $unread_inquiries_count > 0) : ?>
+                            <span class="aavni-sidebar-badge is-warn"><?php echo esc_html($unread_inquiries_count); ?></span>
                         <?php endif; ?>
                     </a>
                 <?php endforeach; ?>
@@ -915,6 +925,9 @@ if ($can_access) {
                         break;
                     case 'support-tickets':
                         AAVNI_Admin_Support::render();
+                        break;
+                    case 'inquiries':
+                        AAVNI_Admin_Inquiries::render();
                         break;
                     case 'customers':
                         AAVNI_Admin_Customers::render();

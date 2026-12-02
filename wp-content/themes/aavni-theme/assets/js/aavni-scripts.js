@@ -4,13 +4,43 @@
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
 
-  // --- Cart Drawer ---
+  // --- Universal Modal & Drawer Manager ---
   const cartToggleBtn = document.querySelectorAll('.aavni-cart-toggle');
   const cartDrawer = document.getElementById('aavniCartDrawer');
   const cartDrawerClose = document.getElementById('aavniCartDrawerClose');
   const modalOverlay = document.getElementById('aavniModalOverlay');
+  const mobileToggle = document.getElementById('aavniMobileToggle');
+  const mobileMenu = document.getElementById('aavniMobileMenu');
+  const mobileMenuClose = document.getElementById('aavniMobileMenuClose');
+  const sizeGuideToggles = document.querySelectorAll('.aavni-size-guide-toggle');
+  const sizeGuideModal = document.getElementById('aavniSizeGuideModal');
+  const sizeGuideClose = document.getElementById('aavniSizeGuideClose');
+  const searchToggle = document.querySelectorAll('.aavni-search-toggle');
+  const searchModal = document.getElementById('aavniSearchModal');
+  const searchClose = document.getElementById('aavniSearchClose');
+  const searchInput = document.getElementById('aavniSearchInput');
+  const searchSpinner = document.getElementById('aavniSearchSpinner');
+  const searchLiveResults = document.getElementById('aavniLiveSearchResults');
+  const searchTags = document.querySelectorAll('.aavni-search-tag');
+  let searchDebounceTimer = null;
+
+  function closeAllModalsAndDrawers() {
+    if (cartDrawer) cartDrawer.classList.remove('open');
+    if (mobileMenu) mobileMenu.classList.remove('open');
+    if (searchModal) {
+      searchModal.classList.remove('open');
+      if (searchLiveResults) {
+        searchLiveResults.style.display = 'none';
+        searchLiveResults.innerHTML = '';
+      }
+    }
+    if (sizeGuideModal) sizeGuideModal.classList.remove('open');
+    if (modalOverlay) modalOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
 
   function openCart() {
+    closeAllModalsAndDrawers();
     if (cartDrawer) {
       cartDrawer.classList.add('open');
       if (modalOverlay) modalOverlay.classList.add('open');
@@ -19,11 +49,57 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function closeCart() {
-    if (cartDrawer) {
-      cartDrawer.classList.remove('open');
-      if (modalOverlay) modalOverlay.classList.remove('open');
-      document.body.style.overflow = '';
+    if (cartDrawer) cartDrawer.classList.remove('open');
+    if (modalOverlay) modalOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function openMobileMenu() {
+    closeAllModalsAndDrawers();
+    if (mobileMenu) {
+      mobileMenu.classList.add('open');
+      if (modalOverlay) modalOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
     }
+  }
+
+  function closeMobileMenu() {
+    if (mobileMenu) mobileMenu.classList.remove('open');
+    if (modalOverlay) modalOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function openSearchModal() {
+    closeAllModalsAndDrawers();
+    if (searchModal) {
+      searchModal.classList.add('open');
+      if (searchInput) {
+        setTimeout(() => searchInput.focus(), 100);
+      }
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeSearchModal() {
+    if (searchModal) searchModal.classList.remove('open');
+    document.body.style.overflow = '';
+    if (searchLiveResults) {
+      searchLiveResults.style.display = 'none';
+      searchLiveResults.innerHTML = '';
+    }
+  }
+
+  function openSizeGuide() {
+    closeAllModalsAndDrawers();
+    if (sizeGuideModal) {
+      sizeGuideModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeSizeGuide() {
+    if (sizeGuideModal) sizeGuideModal.classList.remove('open');
+    document.body.style.overflow = '';
   }
 
   cartToggleBtn.forEach(btn => btn.addEventListener('click', function (e) {
@@ -35,57 +111,47 @@ document.addEventListener('DOMContentLoaded', function () {
     cartDrawerClose.addEventListener('click', closeCart);
   }
 
-  // --- Size Guide Modal ---
-  const sizeGuideToggles = document.querySelectorAll('.aavni-size-guide-toggle');
-  const sizeGuideModal = document.getElementById('aavniSizeGuideModal');
-  const sizeGuideClose = document.getElementById('aavniSizeGuideClose');
-
   sizeGuideToggles.forEach(btn => btn.addEventListener('click', function (e) {
     e.preventDefault();
-    if (sizeGuideModal) sizeGuideModal.classList.add('open');
-    document.body.style.overflow = 'hidden';
+    openSizeGuide();
   }));
 
   if (sizeGuideClose) {
-    sizeGuideClose.addEventListener('click', function () {
-      if (sizeGuideModal) sizeGuideModal.classList.remove('open');
-      document.body.style.overflow = '';
-    });
-  }
-
-  // --- Search Overlay Modal & Instant Live Search ---
-  const searchToggle = document.querySelectorAll('.aavni-search-toggle');
-  const searchModal = document.getElementById('aavniSearchModal');
-  const searchClose = document.getElementById('aavniSearchClose');
-  const searchInput = document.getElementById('aavniSearchInput');
-  const searchSpinner = document.getElementById('aavniSearchSpinner');
-  const searchLiveResults = document.getElementById('aavniLiveSearchResults');
-  const searchTags = document.querySelectorAll('.aavni-search-tag');
-  let searchDebounceTimer = null;
-
-  function closeSearchModal() {
-    if (searchModal) searchModal.classList.remove('open');
-    document.body.style.overflow = '';
-    if (searchLiveResults) {
-      searchLiveResults.style.display = 'none';
-      searchLiveResults.innerHTML = '';
-    }
+    sizeGuideClose.addEventListener('click', closeSizeGuide);
   }
 
   searchToggle.forEach(btn => btn.addEventListener('click', function (e) {
     e.preventDefault();
-    if (searchModal) {
-      searchModal.classList.add('open');
-      if (searchInput) {
-        setTimeout(() => searchInput.focus(), 100);
-      }
-      document.body.style.overflow = 'hidden';
-    }
+    openSearchModal();
   }));
 
   if (searchClose) {
     searchClose.addEventListener('click', closeSearchModal);
   }
+
+  if (mobileToggle) {
+    mobileToggle.addEventListener('click', function (e) {
+      e.preventDefault();
+      openMobileMenu();
+    });
+  }
+
+  if (mobileMenuClose) {
+    mobileMenuClose.addEventListener('click', function (e) {
+      e.preventDefault();
+      closeMobileMenu();
+    });
+  }
+
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', closeAllModalsAndDrawers);
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeAllModalsAndDrawers();
+    }
+  });
 
   // Popular search chips click
   searchTags.forEach(tag => {
@@ -239,59 +305,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   });
 
-  // --- Mobile Menu Toggle & Drawer ---
-  const mobileToggle = document.getElementById('aavniMobileToggle');
-  const mobileMenu = document.getElementById('aavniMobileMenu');
-  const mobileMenuClose = document.getElementById('aavniMobileMenuClose');
-
-  function openMobileMenu() {
-    if (mobileMenu) {
-      mobileMenu.classList.add('open');
-      if (modalOverlay) modalOverlay.classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
-  }
-
-  function closeMobileMenu() {
-    if (mobileMenu) {
-      mobileMenu.classList.remove('open');
-      if (modalOverlay) modalOverlay.classList.remove('open');
-      document.body.style.overflow = '';
-    }
-  }
-
-  if (mobileToggle) {
-    mobileToggle.addEventListener('click', function (e) {
-      e.preventDefault();
-      openMobileMenu();
-    });
-  }
-
-  if (mobileMenuClose) {
-    mobileMenuClose.addEventListener('click', function (e) {
-      e.preventDefault();
-      closeMobileMenu();
-    });
-  }
-
   // Close mobile drawer when clicking any link inside it
   if (mobileMenu) {
     mobileMenu.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', function () {
         closeMobileMenu();
       });
-    });
-  }
-
-  // Universal Modal Overlay Click Handler: Closes any active drawer or modal
-  if (modalOverlay) {
-    modalOverlay.addEventListener('click', function () {
-      closeCart();
-      closeMobileMenu();
-      if (typeof closeSearchModal === 'function') closeSearchModal();
-      if (sizeGuideModal) sizeGuideModal.classList.remove('open');
-      modalOverlay.classList.remove('open');
-      document.body.style.overflow = '';
     });
   }
 
@@ -303,7 +322,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (newArrivals) {
         newArrivals.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        window.location.href = '<?php echo esc_url(wc_get_page_permalink("shop")); ?>';
+        window.location.href = '/wordpress/Aavni/shop/';
       }
     });
   });
@@ -369,67 +388,175 @@ document.addEventListener('DOMContentLoaded', function () {
         $swatchWrap.find('.aavni-swatch-btn').first().trigger('click');
       }
 
-      // Size Selector Pills + Size Guide
-      const $sizeSelect = $form.find('select#pa_size');
-      if ($sizeSelect.length && !$sizeSelect.hasClass('swatches-enhanced')) {
-        $sizeSelect.addClass('swatches-enhanced').hide();
-        const $sizeWrap = jQuery('<div class="aavni-visual-sizes" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:8px 0 20px 0;"></div>');
-        
-        $sizeSelect.find('option').each(function () {
-          const val = jQuery(this).val();
-          if (!val) return;
-          const text = jQuery(this).text();
-          const $btn = jQuery('<button type="button" class="aavni-size-btn" data-val="' + val + '" style="min-width:54px; height:40px; padding:0 14px; border:1px solid #CCC; border-radius:4px; background:#FFF; cursor:pointer; font-size:14px; font-weight:600; font-family:inherit; transition:all 0.2s;">' + text + '</button>');
+    // Size Selector Pills + Size Guide (upgraded 2026-12-02: available / sold-out states, no auto-select, inline "select a size" message)
+    const $sizeSelect = $form.find('select#pa_size');
+    if ($sizeSelect.length && !$sizeSelect.hasClass('swatches-enhanced')) {
+      $sizeSelect.addClass('swatches-enhanced').hide();
+      const $sizeWrap = jQuery('<div class="aavni-visual-sizes" role="radiogroup" aria-label="Select size"></div>');
+      const $sizeMsg = jQuery('<p class="aavni-size-msg" role="alert" hidden>Please select your size.</p>');
+      const sizeVariations = Array.isArray($form.data('product_variations')) ? $form.data('product_variations') : [];
 
-          $btn.on('click', function (e) {
-            e.preventDefault();
-            $sizeWrap.find('.aavni-size-btn').css({ borderColor: '#CCC', background: '#FFF', color: '#1B1A18' });
-            $btn.css({ borderColor: '#1B1A18', background: '#1B1A18', color: '#FFF' });
-            $sizeSelect.val(val).trigger('change');
-          });
-
-          $sizeWrap.append($btn);
+      // 'ok' = can be bought, 'oos' = sold out, 'na' = not offered for this product
+      const sizeState = function (val) {
+        if (!sizeVariations.length) return 'ok'; // very large products load variations by AJAX: WooCommerce validates them
+        let found = false;
+        let buyable = false;
+        sizeVariations.forEach(function (v) {
+          const a = v.attributes ? v.attributes.attribute_pa_size : undefined;
+          if (a === val || a === '') {
+            found = true;
+            if (v.is_in_stock && v.is_purchasable !== false && v.variation_is_active !== false) buyable = true;
+          }
         });
+        if (!found) return 'na';
+        return buyable ? 'ok' : 'oos';
+      };
 
-        // Add inline Size Chart link
-        const $chartLink = jQuery('<a href="#" class="aavni-size-guide-toggle" style="margin-left:14px; font-size:13px; color:#A85A48; text-decoration:underline; font-weight:600;">📏 View Size Chart</a>');
-        $chartLink.on('click', function(e) {
+      $sizeSelect.find('option').each(function () {
+        const val = jQuery(this).val();
+        if (!val) return;
+        const text = jQuery(this).text().trim();
+        const m = text.match(/^(.+?)\s*\((.+)\)\s*$/);
+        const code = m ? m[1] : text;
+        const hint = m ? m[2] : '';
+        const state = sizeState(val);
+        const $btn = jQuery('<button type="button" class="aavni-size-btn" role="radio" aria-checked="false"></button>').attr('data-val', val);
+        $btn.append(jQuery('<span class="aavni-size-code"></span>').text(code));
+        if (hint) $btn.append(jQuery('<span class="aavni-size-hint"></span>').text(hint));
+        if (state !== 'ok') {
+          $btn.addClass(state === 'oos' ? 'is-soldout' : 'is-unavailable').prop('disabled', true).attr('aria-disabled', 'true')
+            .attr('title', state === 'oos' ? 'Sold out' : 'Not available');
+          if (state === 'oos') $btn.append('<span class="aavni-size-flag">Sold out</span>');
+        }
+        $btn.on('click', function (e) {
           e.preventDefault();
-          if (sizeGuideModal) sizeGuideModal.classList.add('open');
+          if ($btn.prop('disabled')) return;
+          $sizeMsg.prop('hidden', true);
+          $sizeSelect.val(val).trigger('change');
         });
-        $sizeWrap.append($chartLink);
+        $sizeWrap.append($btn);
+      });
 
-        $sizeSelect.after($sizeWrap);
-        // Select first size by default
-        $sizeWrap.find('.aavni-size-btn').first().trigger('click');
-      }
+      // Add inline Size Chart link
+      const $chartLink = jQuery('<a href="#" class="aavni-size-guide-toggle">📏 View Size Chart</a>');
+      $chartLink.on('click', function (e) {
+        e.preventDefault();
+        if (sizeGuideModal) sizeGuideModal.classList.add('open');
+      });
 
-      // Append BUY NOW Button
+      // Always show sizes smallest to largest, whatever order the terms were created in
+      const sizeRank = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'];
+      const rankOf = function (el) {
+        const r = sizeRank.indexOf(jQuery(el).find('.aavni-size-code').text().trim().toUpperCase());
+        return r === -1 ? 99 : r;
+      };
+      $sizeWrap.children('.aavni-size-btn').sort(function (a, b) { return rankOf(a) - rankOf(b); }).appendTo($sizeWrap);
+
+      $sizeSelect.after($sizeWrap);
+      $sizeWrap.after($sizeMsg);
+      $sizeMsg.after(jQuery('<div class="aavni-size-guide-row"></div>').append($chartLink));
+
+      // Keep pills in sync with the real select (also covers WooCommerce's "Clear" link)
+      const syncPills = function () {
+        const cur = $sizeSelect.val();
+        $sizeWrap.find('.aavni-size-btn').each(function () {
+          const on = !!cur && jQuery(this).attr('data-val') === cur;
+          jQuery(this).toggleClass('is-active', on).attr('aria-checked', on ? 'true' : 'false');
+        });
+      };
+      $sizeSelect.on('change', syncPills);
+      $form.on('reset_data', syncPills);
+      syncPills();
+
+      // No size chosen: show a clear inline message instead of a browser alert (Add to Cart and Buy Now)
+      $form[0].addEventListener('click', function (e) {
+        const target = e.target.closest ? e.target.closest('.single_add_to_cart_button, #aavniBuyNowBtn') : null;
+        if (!target || $sizeSelect.val()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        $sizeMsg.prop('hidden', false);
+        $sizeWrap.addClass('needs-choice');
+        setTimeout(function () { $sizeWrap.removeClass('needs-choice'); }, 700);
+        $sizeWrap[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, true);
+    }
+
+      // Append BUY NOW Button for variable products
       const $singleAdd = $form.find('.single_add_to_cart_button');
       if ($singleAdd.length && !jQuery('#aavniBuyNowBtn').length) {
-        const $buyNow = jQuery('<button type="button" id="aavniBuyNowBtn" style="background:#C5A880; color:#FFF; font-family:inherit; font-size:13.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:12px 24px; border:none; border-radius:4px; cursor:pointer; transition:all 0.2s; margin-left:10px;">⚡ BUY NOW</button>');
-        $buyNow.hover(
-          function() { jQuery(this).css('background', '#AF8E60'); },
-          function() { jQuery(this).css('background', '#C5A880'); }
-        );
+        const $buyNow = jQuery('<button type="button" id="aavniBuyNowBtn" class="aavni-buy-now-btn">Buy Now</button>');
         $buyNow.on('click', function(e) {
           e.preventDefault();
-          // Add input to signal instant checkout
-          jQuery('<input>').attr({
-            type: 'hidden',
-            name: 'aavni_instant_checkout',
-            value: '1'
-          }).appendTo($form);
+          if ($sizeSelect.length && !$sizeSelect.val()) return;
+          if (!$form.find('input[name="aavni_instant_checkout"]').length) {
+            jQuery('<input>').attr({ type: 'hidden', name: 'aavni_instant_checkout', value: '1' }).appendTo($form);
+          }
           $singleAdd.trigger('click');
-          setTimeout(function() {
-            window.location.href = (typeof aavni_params !== 'undefined') ? aavni_params.checkout_url : '/wordpress/Aavni/checkout/';
-          }, 400);
         });
         $singleAdd.after($buyNow);
       }
     }
 
+    // --- Simple Product Size Selector + Buy Now (added 2026-12-02) ---
+    function setupSimpleProductSizes() {
+      const $form = jQuery('form.cart:not(.variations_form)');
+      const $wrap = $form.find('#aavniSimpleSizeWrap');
+      if (!$form.length || !$wrap.length || $wrap.hasClass('is-wired')) return;
+      $wrap.addClass('is-wired');
+
+      const $hiddenInput = $wrap.find('#aavniSelectedSize');
+      const $sizeBtnsWrap = $wrap.find('.aavni-visual-sizes');
+      const $sizeMsg = $wrap.find('.aavni-size-msg');
+      const $chartLink = $wrap.find('.aavni-size-guide-toggle');
+
+      $wrap.find('.aavni-size-btn').on('click', function (e) {
+        e.preventDefault();
+        const $btn = jQuery(this);
+        if ($btn.prop('disabled')) return;
+        const val = $btn.attr('data-val') || '';
+        $hiddenInput.val(val);
+        $wrap.find('.aavni-size-btn').removeClass('is-active').attr('aria-checked', 'false');
+        $btn.addClass('is-active').attr('aria-checked', 'true');
+        $sizeMsg.prop('hidden', true);
+      });
+
+      if ($chartLink.length) {
+        $chartLink.on('click', function (e) {
+          e.preventDefault();
+          if (sizeGuideModal) sizeGuideModal.classList.add('open');
+        });
+      }
+
+      // Append Buy Now button cleanly next to Add to Cart
+      const $singleAdd = $form.find('.single_add_to_cart_button');
+      if ($singleAdd.length && !$form.find('#aavniBuyNowBtn').length) {
+        const $buyNow = jQuery('<button type="button" id="aavniBuyNowBtn" class="aavni-buy-now-btn">Buy Now</button>');
+        $buyNow.on('click', function (e) {
+          e.preventDefault();
+          if (!$hiddenInput.val()) return;
+          if (!$form.find('input[name="aavni_instant_checkout"]').length) {
+            jQuery('<input>').attr({ type: 'hidden', name: 'aavni_instant_checkout', value: '1' }).appendTo($form);
+          }
+          $singleAdd.trigger('click');
+        });
+        $singleAdd.after($buyNow);
+      }
+
+      // Block submit when no size is chosen with clean inline prompt
+      $form[0].addEventListener('click', function (e) {
+        const target = e.target.closest ? e.target.closest('.single_add_to_cart_button, #aavniBuyNowBtn') : null;
+        if (!target || $hiddenInput.val()) return;
+        e.preventDefault();
+        e.stopPropagation();
+        $sizeMsg.prop('hidden', false);
+        $sizeBtnsWrap.addClass('needs-choice');
+        setTimeout(function () { $sizeBtnsWrap.removeClass('needs-choice'); }, 700);
+        $sizeBtnsWrap[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, true);
+    }
+
     setupVariationSwatches();
+    setupSimpleProductSizes();
   }
 
   // --- Interactive Pincode Delivery Checker ---
@@ -697,4 +824,26 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 });
 
-
+/* ==========================================================================
+   AAVNI PRODUCT PAGE — added 2026-12-02 (remove this block to undo)
+   On phones, the floating WhatsApp button fades out only while the
+   quantity / Add to Cart row is on screen, so it never covers the buttons.
+   ========================================================================== */
+(function () {
+  function initWhatsAppTuck() {
+    if (!document.body || !document.body.classList.contains('single-product') || !('IntersectionObserver' in window)) return;
+    var wa = document.querySelector('.aavni-whatsapp-float');
+    var row = document.querySelector('.woocommerce-variation-add-to-cart') || document.querySelector('form.cart:not(.variations_form)');
+    if (!wa || !row) return;
+    var phone = window.matchMedia('(max-width: 768px)');
+    var rowVisible = false;
+    var apply = function () { wa.classList.toggle('aavni-wa-tucked', phone.matches && rowVisible); };
+    new IntersectionObserver(function (entries) {
+      rowVisible = entries[0].isIntersecting;
+      apply();
+    }).observe(row);
+    if (phone.addEventListener) { phone.addEventListener('change', apply); }
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initWhatsAppTuck); } else { initWhatsAppTuck(); }
+})();
+/* =================== END AAVNI PRODUCT PAGE =================== */

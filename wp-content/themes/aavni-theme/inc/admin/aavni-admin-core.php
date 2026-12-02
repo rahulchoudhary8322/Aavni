@@ -24,6 +24,7 @@ require_once __DIR__ . '/class-aavni-admin-settings.php';
 require_once __DIR__ . '/class-aavni-admin-storefront.php';
 require_once __DIR__ . '/class-aavni-admin-notifications.php';
 require_once __DIR__ . '/class-aavni-new-order-notification.php';
+require_once __DIR__ . '/class-aavni-admin-inquiries.php';
 
 class AAVNI_Admin_Core {
 
@@ -51,6 +52,9 @@ class AAVNI_Admin_Core {
 
         // Boot new-order owner notification engine (works independently of admin session)
         AAVNI_New_Order_Notification::init();
+
+        // Boot customer inquiries hub and DB table schema
+        AAVNI_Admin_Inquiries::init();
 
         // Smooth image processing filters (prevents 2560px threshold & editor failures on XAMPP)
         add_filter('big_image_size_threshold', '__return_false');
@@ -139,6 +143,10 @@ class AAVNI_Admin_Core {
         } elseif ($page === 'aavni-storefront' || in_array($aavni_action, ['save_aavni_slider_settings', 'save_aavni_slide', 'delete_aavni_slide', 'move_aavni_slide', 'save_aavni_announcement', 'save_aavni_categories', 'save_aavni_brand_story', 'save_aavni_branding_footer'], true)) {
             if (class_exists('AAVNI_Admin_Storefront')) {
                 AAVNI_Admin_Storefront::handle_actions();
+            }
+        } elseif ($page === 'aavni-inquiries' || in_array($aavni_action, ['aavni_mark_inquiry_read', 'aavni_mark_inquiry_unread', 'aavni_delete_inquiry', 'aavni_resend_inquiry_email', 'reply_inquiry'], true)) {
+            if (class_exists('AAVNI_Admin_Inquiries')) {
+                AAVNI_Admin_Inquiries::handle_actions();
             }
         }
     }
@@ -268,6 +276,15 @@ class AAVNI_Admin_Core {
             'aavni-storefront',
             ['AAVNI_Admin_Storefront', 'render']
         );
+
+        add_submenu_page(
+            'aavni-dashboard',
+            __('Customer Inquiries Hub', 'aavni'),
+            __('Customer Inquiries', 'aavni'),
+            $cap,
+            'aavni-inquiries',
+            ['AAVNI_Admin_Inquiries', 'render']
+        );
     }
 
     /**
@@ -317,9 +334,11 @@ class AAVNI_Admin_Core {
         global $wpdb;
         $returns_table = $wpdb->prefix . 'aavni_returns';
         $tickets_table = $wpdb->prefix . 'aavni_support_tickets';
+        $inquiries_table = $wpdb->prefix . 'aavni_inquiries';
 
         $pending_returns = (int) $wpdb->get_var("SELECT COUNT(*) FROM $returns_table WHERE status IN ('submitted', 'under_review')");
         $open_tickets = (int) $wpdb->get_var("SELECT COUNT(*) FROM $tickets_table WHERE status IN ('open', 'in_progress')");
+        $unread_inquiries = (int) $wpdb->get_var("SELECT COUNT(*) FROM $inquiries_table WHERE status = 'unread'");
 
         $is_frontend = ($force_frontend !== null) ? (bool) $force_frontend : (!is_admin() || (function_exists('is_page') && is_page('admin-portal')));
 
@@ -331,6 +350,7 @@ class AAVNI_Admin_Core {
             'storefront'      => ['label' => 'Storefront & Slider', 'icon' => '🎨', 'badge' => 0],
             'returns'         => ['label' => 'Returns & Exchanges', 'icon' => '🔄', 'badge' => $pending_returns],
             'support-tickets' => ['label' => 'Support Desk', 'icon' => '💬', 'badge' => $open_tickets],
+            'inquiries'       => ['label' => 'Customer Inquiries', 'icon' => '✉️', 'badge' => $unread_inquiries],
             'customers'       => ['label' => 'Customers', 'icon' => '👥', 'badge' => 0],
             'reviews'         => ['label' => 'Reviews', 'icon' => '⭐', 'badge' => 0],
             'coupons'         => ['label' => 'Coupons', 'icon' => '🏷️', 'badge' => 0],

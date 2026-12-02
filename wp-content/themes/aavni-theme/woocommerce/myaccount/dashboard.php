@@ -202,8 +202,8 @@ $recent_orders = array_slice($customer_orders, 0, 3);
                 <span style="font-size:13px; color:var(--aavni-text-muted);"><?php esc_html_e('Our Jaipur boutique team is available on WhatsApp Mon &ndash; Sat (10 AM &ndash; 7 PM).', 'aavni'); ?></span>
             </div>
         </div>
-        <a href="https://wa.me/919828103222?text=<?php echo urlencode('Hi AAVNI team, I need help with my account.'); ?>" target="_blank" rel="noopener" class="aavni-btn" style="background:#25D366; color:#fff; text-decoration:none;">
-            <?php esc_html_e('Chat on WhatsApp: 9828103222', 'aavni'); ?>
+        <a href="https://wa.me/918769400610?text=<?php echo urlencode('Hi AAVNI team, I need help with my account.'); ?>" target="_blank" rel="noopener" class="aavni-btn" style="background:#25D366; color:#fff; text-decoration:none;">
+            <?php esc_html_e('Chat on WhatsApp: 8769400610', 'aavni'); ?>
         </a>
     </div>
 </div>

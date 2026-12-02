@@ -539,7 +539,7 @@ function aavni_render_printable_invoice($order) {
 
             <div class="footer-note">
                 <p>Thank you for choosing AAVNI! Handcrafted with pure breathable natural cotton.</p>
-                <p>For support, returns or queries, WhatsApp us at <strong>+91 9828103222</strong> or email <strong>care@aavniclothing.com</strong>.</p>
+                <p>For support, returns or queries, WhatsApp us at <strong>+91 8769400610</strong> or email <strong>care@aavniclothing.com</strong>.</p>
             </div>
         </div>
     </body>
@@ -1519,8 +1519,8 @@ function aavni_render_help_support_endpoint() {
                 <div style="font-size:24px; margin-bottom:6px;">💬</div>
                 <strong style="font-size:14px; display:block;"><?php esc_html_e('Instant WhatsApp Support', 'aavni'); ?></strong>
                 <p style="font-size:12.5px; color:var(--aavni-text-muted); margin:4px 0 12px;"><?php esc_html_e('Chat directly with our Jaipur boutique team.', 'aavni'); ?></p>
-                <a href="https://wa.me/919828103222?text=<?php echo urlencode('Hi AAVNI, I need assistance with my order.'); ?>" target="_blank" rel="noopener" class="aavni-btn aavni-btn-sm" style="background:#25D366; color:#fff; text-decoration:none; display:inline-block;">
-                    <?php esc_html_e('WhatsApp: +91 9828103222', 'aavni'); ?>
+                <a href="https://wa.me/918769400610?text=<?php echo urlencode('Hi AAVNI, I need assistance with my order.'); ?>" target="_blank" rel="noopener" class="aavni-btn aavni-btn-sm" style="background:#25D366; color:#fff; text-decoration:none; display:inline-block;">
+                    <?php esc_html_e('WhatsApp: +91 8769400610', 'aavni'); ?>
                 </a>
             </div>
 

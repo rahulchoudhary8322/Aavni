@@ -87,7 +87,8 @@ $is_long_kurti = $current_term && $current_term->slug === 'long-kurti';
 
             $banner_configs = array(
                 'long-kurti' => array(
-                    'image'       => $theme_uri . '/assets/images/banners/banner-long-kurti.jpg',
+                    'image'       => $theme_uri . '/assets/images/banners/banner-long-kurti-collection.jpg?v=2.1',
+                    'webp'        => $theme_uri . '/assets/images/banners/banner-long-kurti-collection.webp?v=2.1',
                     'badge'       => 'Jaipur Artisanal • Amazon Verified Bestseller',
                     'title'       => 'Long Kurti Collection',
                     'subtitle'    => 'Pure Breathable Cotton · Halter & Collarless Necks · Graceful Calf-Length Silhouettes',
@@ -101,7 +102,8 @@ $is_long_kurti = $current_term && $current_term->slug === 'long-kurti';
                     ),
                 ),
                 'short-kurti' => array(
-                    'image'       => $theme_uri . '/assets/images/banners/banner-short-kurti.jpg',
+                    'image'       => $theme_uri . '/assets/images/banners/banner-short-kurti-collection.jpg?v=2.1',
+                    'webp'        => $theme_uri . '/assets/images/banners/banner-short-kurti-collection.webp?v=2.1',
                     'badge'       => 'Contemporary Classic • Everyday Comfort',
                     'title'       => 'Short Kurti Collection',
                     'subtitle'    => 'Hip-Length Tunics · Modern Coordinates · Jaipur Hand-Block Prints',
@@ -115,7 +117,8 @@ $is_long_kurti = $current_term && $current_term->slug === 'long-kurti';
                     ),
                 ),
                 'tops' => array(
-                    'image'       => $theme_uri . '/assets/images/banners/banner-tops.jpg',
+                    'image'       => $theme_uri . '/assets/images/banners/banner-tops-collection.jpg?v=2.1',
+                    'webp'        => $theme_uri . '/assets/images/banners/banner-tops-collection.webp?v=2.1',
                     'badge'       => 'Modern Ethnic Fusion • Fresh Arrivals',
                     'title'       => 'Tops & Tunics Collection',
                     'subtitle'    => 'Chic Peplums · Flared Tunics · 100% Breathable Cotton',
@@ -129,7 +132,8 @@ $is_long_kurti = $current_term && $current_term->slug === 'long-kurti';
                     ),
                 ),
                 'nighty' => array(
-                    'image'       => $theme_uri . '/assets/images/banners/banner-nighty.jpg',
+                    'image'       => $theme_uri . '/assets/images/banners/banner-nighty.jpg?v=2.1',
+                    'webp'        => $theme_uri . '/assets/images/banners/banner-nighty.webp?v=2.1',
                     'badge'       => 'Ultra-Soft Loungewear • Pure Relaxation',
                     'title'       => 'Nightwear & Loungewear Collection',
                     'subtitle'    => 'Featherlight 60s Cambric Cotton · Breathable Roomy Maxis · Skin-Soft',
@@ -176,7 +180,8 @@ $is_long_kurti = $current_term && $current_term->slug === 'long-kurti';
                 }
 
                 $active_banner = array(
-                    'image'       => $theme_uri . '/assets/images/banners/banner-long-kurti.jpg',
+                    'image'       => $is_cat ? ($theme_uri . '/assets/images/banners/banner-long-kurti.jpg?v=2.1') : ($theme_uri . '/assets/images/banners/banner-all-collections.jpg?v=2.1'),
+                    'webp'        => $is_cat ? ($theme_uri . '/assets/images/banners/banner-long-kurti.webp?v=2.1') : ($theme_uri . '/assets/images/banners/banner-all-collections.webp?v=2.1'),
                     'badge'       => 'AAVNI Artisanal Collection • 100% Pure Cotton',
                     'title'       => $is_cat ? single_term_title('', false) : 'All Collections',
                     'subtitle'    => 'Handcrafted Pure Cotton Kurtis, Tunics, Tops & Loungewear',
@@ -188,12 +193,18 @@ $is_long_kurti = $current_term && $current_term->slug === 'long-kurti';
             <!-- Category / Shop Luxury Hero Banner with Real Photo -->
             <div class="aavni-category-banner-wrap">
                 <div class="aavni-category-banner-img-box">
-                    <img src="<?php echo esc_url($active_banner['image']); ?>" 
-                         alt="<?php echo esc_attr($active_banner['title']); ?>" 
-                         class="aavni-category-banner-img" 
-                         loading="eager" 
-                         width="1200" 
-                         height="540">
+                    <picture>
+                        <?php if (!empty($active_banner['webp'])) : ?>
+                            <source srcset="<?php echo esc_url($active_banner['webp']); ?>" type="image/webp">
+                        <?php endif; ?>
+                        <img src="<?php echo esc_url($active_banner['image']); ?>" 
+                             alt="<?php echo esc_attr($active_banner['title']); ?>" 
+                             class="aavni-category-banner-img" 
+                             loading="eager" 
+                             fetchpriority="high"
+                             width="1200" 
+                             height="540">
+                    </picture>
                 </div>
 
                 <!-- Category Header Bar & Quick Filter Chips -->
