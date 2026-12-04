@@ -3,6 +3,7 @@
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Urbanist:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
 
 :root {
   --aavni-bg: #FAF8F5;
@@ -174,7 +175,7 @@ body.woocommerce-page .aavni-header .aavni-logo-img,
 .aavni-nav-menu {
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: clamp(20px, 2.2vw, 34px);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -182,7 +183,8 @@ body.woocommerce-page .aavni-header .aavni-logo-img,
 }
 
 .aavni-nav-menu a,
-.aavni-nav-item > a {
+.aavni-nav-item > a,
+.aavni-nav-dropdown-trigger {
   font-size: 12px !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em;
@@ -193,7 +195,8 @@ body.woocommerce-page .aavni-header .aavni-logo-img,
   white-space: nowrap !important;
 }
 
-.aavni-nav-item > a::after {
+.aavni-nav-item > a::after,
+.aavni-nav-dropdown-trigger::after {
   content: '';
   position: absolute;
   bottom: 4px;
@@ -205,7 +208,10 @@ body.woocommerce-page .aavni-header .aavni-logo-img,
 }
 
 .aavni-nav-item:hover > a::after,
-.aavni-nav-item.current-menu-item > a::after {
+.aavni-nav-item.current-menu-item > a::after,
+.aavni-nav-item:hover > .aavni-nav-dropdown-trigger::after,
+.aavni-nav-item.current-menu-item > .aavni-nav-dropdown-trigger::after,
+.aavni-nav-item.is-open > .aavni-nav-dropdown-trigger::after {
   width: 100%;
 }
 
@@ -5643,3 +5649,3159 @@ img, video, canvas, svg {
 /* WhatsApp button fades out on phones only while the Add to Cart row is on screen (see aavni-scripts.js) */
 .aavni-whatsapp-float.aavni-wa-tucked { opacity: 0 !important; pointer-events: none !important; transform: scale(.85); transition: opacity .2s ease, transform .2s ease; }
 /* =================== END AAVNI PRODUCT PAGE LAYOUT =================== */
+
+/* ==========================================================================
+   AAVNI NAVBAR CATEGORIES DROPDOWN & MOBILE ACCORDION
+   ========================================================================== */
+.aavni-has-dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.aavni-nav-dropdown-trigger,
+button.aavni-nav-dropdown-trigger {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  margin: 0;
+  font-family: inherit;
+  color: #292724 !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 200ms ease;
+}
+
+.aavni-nav-dropdown-trigger:hover,
+.aavni-nav-dropdown-trigger:focus,
+.aavni-nav-dropdown-trigger:focus-visible,
+.aavni-nav-dropdown-trigger:active,
+.aavni-nav-dropdown-trigger[aria-expanded="true"],
+.aavni-has-dropdown.is-open > .aavni-nav-dropdown-trigger,
+.aavni-has-dropdown.current-menu-item > .aavni-nav-dropdown-trigger {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #A9634C !important;
+}
+
+.aavni-nav-chevron {
+  transition: transform 200ms ease;
+  flex-shrink: 0;
+  opacity: 0.85;
+  color: inherit;
+}
+
+.aavni-has-dropdown.is-open .aavni-nav-chevron,
+.aavni-nav-dropdown-trigger[aria-expanded="true"] .aavni-nav-chevron,
+body:not(.aavni-nav-js) .aavni-has-dropdown:hover .aavni-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.aavni-nav-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  min-width: 215px;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #E9E2D8 !important;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(41, 39, 36, 0.08) !important;
+  padding: 8px 0;
+  margin: 0;
+  list-style: none;
+  z-index: 1050;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
+}
+
+/* Invisible hover bridge prevents accidental closing moving pointer into panel */
+.aavni-nav-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 0;
+  right: 0;
+  height: 14px;
+}
+
+.aavni-has-dropdown.is-open > .aavni-nav-dropdown,
+body:not(.aavni-nav-js) .aavni-has-dropdown:hover > .aavni-nav-dropdown,
+body:not(.aavni-nav-js) .aavni-has-dropdown:focus-within > .aavni-nav-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.aavni-nav-dropdown-item {
+  margin: 0;
+  padding: 0;
+  background: transparent !important;
+}
+
+.aavni-nav-dropdown-item > a {
+  display: block;
+  padding: 10px 20px;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #292724 !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, color 200ms ease, padding-left 200ms ease;
+}
+
+.aavni-nav-dropdown-item > a:hover,
+.aavni-nav-dropdown-item > a:focus,
+.aavni-nav-dropdown-item > a:focus-visible {
+  background-color: #EFE9DF !important;
+  background-image: none !important;
+  color: #A9634C !important;
+  padding-left: 24px;
+  outline: none !important;
+}
+
+.aavni-nav-dropdown-item.is-active > a,
+.aavni-nav-dropdown-item > a[aria-current="page"],
+.aavni-nav-dropdown-item > a:active {
+  background-color: #F4EFE6 !important;
+  background-image: none !important;
+  color: #A9634C !important;
+  padding-left: 24px;
+}
+
+.aavni-nav-dropdown-item.is-active > a:hover,
+.aavni-nav-dropdown-item > a[aria-current="page"]:hover {
+  background-color: #EFE9DF !important;
+  color: #A9634C !important;
+}
+
+.aavni-nav-dropdown-trigger:focus-visible,
+.aavni-nav-item > a:focus-visible,
+.aavni-mobile-accordion-btn:focus-visible {
+  outline: 2px solid #B99A72 !important;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.aavni-nav-dropdown-item > a:focus-visible {
+  outline: 2px solid #B99A72 !important;
+  outline-offset: -2px;
+}
+
+/* Mobile Drawer Expandable Categories Accordion */
+.aavni-mobile-accordion-item {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.aavni-mobile-accordion-btn,
+button.aavni-mobile-accordion-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 1px solid rgba(226, 221, 214, 0.5) !important;
+  padding: 12px 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: #292724 !important;
+  cursor: pointer;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.aavni-mobile-accordion-btn:hover,
+.aavni-mobile-accordion-btn:focus,
+.aavni-mobile-accordion-btn:focus-visible,
+.aavni-mobile-accordion-btn:active,
+.aavni-mobile-accordion-btn[aria-expanded="true"],
+.aavni-mobile-accordion-item.is-open > .aavni-mobile-accordion-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: #A9634C !important;
+}
+
+.aavni-mobile-accordion-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 200ms ease;
+  flex-shrink: 0;
+  color: var(--aavni-text-muted);
+}
+
+.aavni-mobile-accordion-item.is-open .aavni-mobile-accordion-indicator,
+.aavni-mobile-accordion-btn[aria-expanded="true"] .aavni-mobile-accordion-indicator {
+  transform: rotate(180deg);
+  color: #A9634C;
+}
+
+.aavni-mobile-submenu {
+  list-style: none;
+  margin: 4px 0 8px 0;
+  padding: 2px 0 4px 16px;
+  border-left: 1.5px solid #B99A72;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.aavni-mobile-submenu[hidden] {
+  display: none !important;
+}
+
+.aavni-mobile-submenu li a {
+  padding: 9px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #292724 !important;
+  background-color: transparent !important;
+  border-radius: 4px;
+  border-bottom: 1px solid rgba(226, 221, 214, 0.35);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.aavni-mobile-submenu li a:hover,
+.aavni-mobile-submenu li a:focus,
+.aavni-mobile-submenu li a:focus-visible {
+  background-color: #EFE9DF !important;
+  color: #A9634C !important;
+  outline: none !important;
+}
+
+.aavni-mobile-submenu li:last-child a {
+  border-bottom: none;
+}
+
+.aavni-mobile-nav-list li a.is-active,
+.aavni-mobile-submenu li a.is-active,
+.aavni-mobile-submenu li a[aria-current="page"],
+.aavni-mobile-submenu li a:active {
+  background-color: #F4EFE6 !important;
+  color: #A9634C !important;
+  font-weight: 600;
+}
+/* =================== END AAVNI NAVBAR DROPDOWN =================== */
+
+/* ==========================================================================
+   AAVNI HOMEPAGE VISUAL REDESIGN (STRICTLY SCOPED TO body.home)
+   Modern Minimal Luxury Aesthetic | Warm Ivory, Soft Sand & Deep Charcoal
+   ========================================================================== */
+body.home {
+  --aavni-bg: #F8F6F1;
+  --aavni-bg-alt: #EFE9DF;
+  --aavni-card-bg: #FFFFFF;
+  --aavni-text: #292724;
+  --aavni-text-muted: #666057;
+  --aavni-text-subtle: #8C8478;
+  --aavni-gold: #B99A72;
+  --aavni-gold-hover: #9F815B;
+  --aavni-gold-light: #F4EFE6;
+  --aavni-terracotta: #A9634C;
+  --aavni-terracotta-light: #F7EBE7;
+  --aavni-charcoal: #292724;
+  --aavni-border: #E9E2D8;
+  --aavni-border-light: #EFEAE1;
+  --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', 'Urbanist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --shadow-sm: 0 2px 10px rgba(41, 39, 36, 0.03);
+  --shadow-md: 0 10px 28px rgba(41, 39, 36, 0.07);
+  --shadow-lg: 0 16px 38px rgba(41, 39, 36, 0.09);
+
+  background-color: var(--aavni-bg);
+  color: var(--aavni-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  overflow-x: clip;
+}
+
+body.home h1,
+body.home h2,
+body.home h3,
+body.home h4,
+body.home .aavni-heading {
+  font-family: var(--font-heading);
+  color: var(--aavni-text);
+  letter-spacing: -0.01em;
+}
+
+body.home .aavni-container {
+  max-width: 1260px;
+  padding: 0 28px;
+}
+
+/* Smooth compact vertical section cadence */
+body.home main#primary > section.aavni-container {
+  margin-bottom: 52px !important;
+}
+
+/* A. Announcement Bar */
+body.home .aavni-announcement-bar {
+  background-color: #292724 !important;
+  color: #F8F6F1 !important;
+  padding: 7px 16px;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  gap: 14px;
+}
+
+body.home .aavni-announcement-bar span.highlight {
+  color: #D4B890 !important;
+  font-weight: 600;
+}
+
+/* B. Header & Navigation (Homepage-Scoped Refinement) */
+body.home .aavni-header {
+  background-color: rgba(248, 246, 241, 0.94);
+  border-bottom: 1px solid var(--aavni-border);
+  box-shadow: 0 1px 0 rgba(41, 39, 36, 0.02);
+}
+
+body.home .aavni-header-inner {
+  height: 76px;
+}
+
+body.home .aavni-brand-name {
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--aavni-charcoal);
+}
+
+body.home .aavni-brand-tagline {
+  font-family: var(--font-body);
+  color: var(--aavni-text-subtle);
+  letter-spacing: 0.16em;
+}
+
+body.home .aavni-nav-menu {
+  gap: clamp(22px, 2.3vw, 36px);
+}
+
+body.home .aavni-nav-menu a,
+body.home .aavni-nav-item > a,
+body.home .aavni-nav-dropdown-trigger {
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em;
+  color: var(--aavni-text);
+  transition: color 0.24s ease;
+}
+
+body.home .aavni-nav-item > a:hover,
+body.home .aavni-nav-item.current-menu-item > a,
+body.home .aavni-nav-dropdown-trigger:hover,
+body.home .aavni-has-dropdown.is-open > .aavni-nav-dropdown-trigger {
+  color: var(--aavni-terracotta);
+}
+
+body.home .aavni-nav-item > a::after,
+body.home .aavni-nav-dropdown-trigger::after {
+  background-color: var(--aavni-gold);
+  transition: width 0.26s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+body.home .aavni-header-actions {
+  gap: 10px;
+}
+
+body.home .aavni-action-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aavni-text);
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+body.home .aavni-action-btn:hover {
+  background-color: rgba(233, 226, 216, 0.65);
+  color: var(--aavni-terracotta);
+}
+
+body.home .aavni-action-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* Shared Section Headers & Buttons on Homepage */
+body.home .aavni-section-header {
+  margin-bottom: 32px;
+}
+
+body.home .aavni-subheading {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--aavni-gold-hover);
+  margin-bottom: 6px;
+}
+
+body.home .aavni-section-title {
+  font-family: var(--font-heading);
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.18;
+  color: var(--aavni-text);
+  margin-bottom: 8px;
+}
+
+body.home .aavni-section-desc {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--aavni-text-muted);
+  letter-spacing: 0;
+  max-width: 560px;
+}
+
+body.home .aavni-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 12px 28px;
+  border-radius: 6px;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+body.home .aavni-btn-primary {
+  background-color: var(--aavni-charcoal);
+  border-color: var(--aavni-charcoal);
+  color: #FFFFFF;
+}
+
+body.home .aavni-btn-primary:hover {
+  background-color: var(--aavni-terracotta);
+  border-color: var(--aavni-terracotta);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(169, 99, 76, 0.24);
+}
+
+body.home .aavni-btn-outline {
+  background-color: transparent;
+  color: var(--aavni-charcoal);
+  border: 1px solid var(--aavni-charcoal);
+}
+
+body.home .aavni-btn-outline:hover {
+  background-color: var(--aavni-charcoal);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+/* C. Hero Slider */
+body.home .aavni-hero-slider-section {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 48px 0 !important;
+  background-color: var(--aavni-bg-alt);
+}
+
+body.home .aavni-hero-slide {
+  height: clamp(220px, 32vw, 460px);
+  background-color: var(--aavni-bg-alt);
+}
+
+body.home .aavni-hero-banner-img {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.home .aavni-hero-slide.active .aavni-hero-banner-img {
+  transform: scale(1.012);
+}
+
+body.home .aavni-hero-title {
+  font-family: var(--font-heading);
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+body.home .aavni-hero-tagline {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
+  color: #E3CBA9;
+}
+
+body.home .aavni-hero-desc {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+body.home .aavni-slider-btn {
+  width: 42px;
+  height: 42px;
+  background: rgba(248, 246, 241, 0.82);
+  border: 1px solid rgba(41, 39, 36, 0.12);
+  color: var(--aavni-charcoal);
+  box-shadow: 0 4px 14px rgba(41, 39, 36, 0.12);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+body.home .aavni-slider-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+body.home .aavni-slider-btn:hover {
+  background: #FFFFFF;
+  color: var(--aavni-terracotta);
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: 0 6px 20px rgba(41, 39, 36, 0.16);
+}
+
+body.home .aavni-slider-dots {
+  bottom: 18px;
+  gap: 8px;
+}
+
+body.home .aavni-slider-dot {
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  transition: width 0.28s ease, background-color 0.28s ease;
+}
+
+body.home .aavni-slider-dot:hover {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+body.home .aavni-slider-dot.active {
+  width: 26px;
+  background: #FFFFFF;
+}
+
+/* D. Shop by Category */
+body.home .aavni-category-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 0;
+}
+
+body.home .aavni-cat-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+body.home .aavni-cat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--aavni-gold);
+  box-shadow: var(--shadow-md);
+}
+
+body.home .aavni-cat-img-wrap {
+  aspect-ratio: 4 / 5;
+  background-color: var(--aavni-bg-alt);
+}
+
+body.home .aavni-cat-img {
+  object-position: center top;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.home .aavni-cat-card:hover .aavni-cat-img {
+  transform: scale(1.05);
+}
+
+body.home .aavni-cat-info {
+  padding: 12px 14px;
+  gap: 8px;
+  border-top: 1px solid var(--aavni-border-light);
+  background-color: #FFFFFF;
+}
+
+body.home .aavni-cat-title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--aavni-text);
+  line-height: 1.25;
+  transition: color 0.22s ease;
+}
+
+body.home .aavni-cat-card:hover .aavni-cat-title {
+  color: var(--aavni-terracotta);
+}
+
+body.home .aavni-cat-action {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--aavni-gold-hover);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+body.home .aavni-cat-card:hover .aavni-cat-action {
+  color: var(--aavni-terracotta);
+  transform: translateX(3px);
+}
+
+/* E. New Arrivals / Product Cards */
+body.home .aavni-product-grid {
+  gap: 22px;
+  margin-bottom: 34px;
+}
+
+body.home .aavni-product-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+body.home .aavni-product-card:hover {
+  transform: translateY(-4px);
+  border-color: #D7CCBC;
+  box-shadow: var(--shadow-md);
+}
+
+body.home .aavni-pcard-media {
+  aspect-ratio: 4 / 5;
+  background-color: var(--aavni-bg-alt);
+}
+
+body.home .aavni-pcard-img {
+  object-position: center top;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.home .aavni-product-card:hover .aavni-pcard-img {
+  transform: scale(1.045);
+}
+
+body.home .aavni-badge-sale {
+  top: 12px !important;
+  left: 12px !important;
+  background: var(--aavni-terracotta) !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-body) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.07em !important;
+  padding: 4px 10px !important;
+  box-shadow: 0 2px 6px rgba(41, 39, 36, 0.14) !important;
+}
+
+body.home .aavni-wishlist-toggle,
+body.home button.aavni-wishlist-toggle {
+  top: 12px !important;
+  right: 12px !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  max-width: 34px !important;
+  max-height: 34px !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid var(--aavni-border) !important;
+  box-shadow: 0 2px 8px rgba(41, 39, 36, 0.08) !important;
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease !important;
+}
+
+body.home .aavni-wishlist-toggle:hover,
+body.home button.aavni-wishlist-toggle:hover {
+  transform: scale(1.06) !important;
+  border-color: var(--aavni-terracotta) !important;
+  box-shadow: 0 4px 12px rgba(41, 39, 36, 0.12) !important;
+}
+
+body.home .aavni-wishlist-toggle svg,
+body.home button.aavni-wishlist-toggle svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke: var(--aavni-charcoal) !important;
+}
+
+body.home .aavni-wishlist-toggle:hover svg,
+body.home .aavni-wishlist-toggle.active svg {
+  stroke: var(--aavni-terracotta) !important;
+}
+
+body.home .aavni-wishlist-toggle.active svg {
+  fill: var(--aavni-terracotta) !important;
+}
+
+body.home .aavni-pcard-content {
+  padding: 14px 16px 16px;
+}
+
+body.home .aavni-pcard-category {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  color: var(--aavni-terracotta);
+  margin-bottom: 5px;
+}
+
+body.home .aavni-pcard-title {
+  font-family: var(--font-body) !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  height: 42px !important;
+  color: var(--aavni-text) !important;
+  margin-bottom: 8px !important;
+}
+
+body.home .aavni-pcard-title a {
+  color: var(--aavni-text) !important;
+  transition: color 0.2s ease !important;
+}
+
+body.home .aavni-pcard-title a:hover {
+  color: var(--aavni-terracotta) !important;
+}
+
+body.home .aavni-pcard-price {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--aavni-text);
+  gap: 7px;
+}
+
+body.home .aavni-pcard-price del {
+  font-size: 13px !important;
+  color: var(--aavni-text-subtle) !important;
+  font-weight: 400 !important;
+}
+
+body.home .aavni-pcard-price ins {
+  font-size: 17px !important;
+  font-weight: 700 !important;
+  color: var(--aavni-text) !important;
+}
+
+body.home .aavni-pcard-discount-tag {
+  background: var(--aavni-terracotta-light);
+  color: var(--aavni-terracotta);
+  border: 1px solid rgba(169, 99, 76, 0.22);
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+}
+
+body.home .aavni-pcard-btn,
+body.home .aavni-product-card .aavni-btn-primary,
+body.home .aavni-product-card .add_to_cart_button {
+  background: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-body) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  padding: 11px 14px !important;
+  border-radius: 6px !important;
+  margin-top: 12px !important;
+  box-shadow: none !important;
+  transition: background-color 0.24s ease, transform 0.24s ease, box-shadow 0.24s ease !important;
+}
+
+body.home .aavni-pcard-btn:hover,
+body.home .aavni-product-card .aavni-btn-primary:hover,
+body.home .aavni-product-card .add_to_cart_button:hover {
+  background: var(--aavni-terracotta) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 5px 14px rgba(169, 99, 76, 0.22) !important;
+}
+
+/* F. Our Philosophy (Editorial Two-Column Section) */
+body.home .aavni-brand-story {
+  background-color: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 12px;
+  padding: 44px 48px;
+  margin-bottom: 0;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.home .aavni-story-content {
+  padding-right: 8px;
+}
+
+body.home .aavni-story-quote {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.32;
+  color: var(--aavni-text);
+  border-left: 2px solid var(--aavni-gold);
+  padding-left: 18px;
+  margin: 0 0 16px 0;
+}
+
+body.home .aavni-story-text {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.68;
+  color: var(--aavni-text-muted);
+  margin-bottom: 22px;
+}
+
+body.home .aavni-story-badges {
+  gap: 12px;
+}
+
+body.home .aavni-story-badge-item {
+  background-color: var(--aavni-bg);
+  border: 1px solid var(--aavni-border-light);
+  border-radius: 6px;
+  padding: 10px 14px;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--aavni-charcoal);
+}
+
+body.home .aavni-story-badge-item svg {
+  width: 17px;
+  height: 17px;
+  color: var(--aavni-gold);
+  flex-shrink: 0;
+}
+
+body.home .aavni-brand-story > div:last-child {
+  border-radius: 10px !important;
+  background: var(--aavni-bg-alt) !important;
+}
+
+body.home .aavni-brand-story > div:last-child img {
+  max-height: 390px !important;
+  object-position: center top;
+}
+
+/* G. Shopping Benefits */
+body.home .aavni-benefits-strip {
+  background-color: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 10px;
+  padding: 26px 28px;
+  margin-bottom: 0;
+  gap: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.home .aavni-benefit-item {
+  align-items: center;
+  gap: 14px;
+}
+
+body.home .aavni-benefit-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  background-color: var(--aavni-bg);
+  border: 1px solid var(--aavni-border);
+  color: var(--aavni-gold-hover);
+}
+
+body.home .aavni-benefit-icon span {
+  font-size: 18px !important;
+  line-height: 1;
+}
+
+body.home .aavni-benefit-title {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--aavni-text);
+  margin: 0 0 3px 0;
+}
+
+body.home .aavni-benefit-desc {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--aavni-text-muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* H. Newsletter */
+body.home .aavni-newsletter-section {
+  background: linear-gradient(180deg, #F3EEE6 0%, #ECE5DA 100%);
+  color: var(--aavni-text);
+  border: 1px solid var(--aavni-border);
+  border-radius: 12px;
+  padding: 46px 32px;
+  margin-bottom: 0;
+}
+
+body.home .aavni-newsletter-section .aavni-subheading {
+  color: var(--aavni-gold-hover) !important;
+}
+
+body.home .aavni-newsletter-title {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 500;
+  color: var(--aavni-text);
+  margin-bottom: 8px;
+}
+
+body.home .aavni-newsletter-desc {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--aavni-text-muted);
+  max-width: 500px;
+  margin: 0 auto 24px auto;
+}
+
+body.home .aavni-newsletter-form {
+  max-width: 460px;
+  gap: 10px;
+}
+
+body.home .aavni-newsletter-input {
+  background-color: #FFFFFF;
+  border: 1px solid #D9D0C3;
+  color: var(--aavni-text);
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 14px;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+body.home .aavni-newsletter-input::placeholder {
+  color: var(--aavni-text-subtle);
+}
+
+body.home .aavni-newsletter-input:focus {
+  border-color: var(--aavni-gold);
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(185, 154, 114, 0.16);
+}
+
+body.home .aavni-newsletter-form .aavni-btn-gold {
+  background-color: var(--aavni-charcoal);
+  border-color: var(--aavni-charcoal);
+  color: #FFFFFF;
+  padding: 12px 24px;
+}
+
+body.home .aavni-newsletter-form .aavni-btn-gold:hover {
+  background-color: var(--aavni-terracotta);
+  border-color: var(--aavni-terracotta);
+  color: #FFFFFF;
+}
+
+body.home #aavniNewsletterResponse span {
+  color: #7D5E37 !important;
+  font-weight: 600 !important;
+}
+
+/* I. Footer */
+body.home .aavni-footer {
+  background-color: #FFFFFF;
+  border-top: 1px solid var(--aavni-border);
+  padding-top: 52px;
+  margin-top: 44px;
+}
+
+body.home .aavni-footer-grid {
+  gap: 40px;
+  margin-bottom: 36px;
+}
+
+body.home .aavni-footer-title {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--aavni-text);
+  margin-bottom: 16px;
+}
+
+body.home .aavni-footer-links {
+  gap: 10px;
+}
+
+body.home .aavni-footer-links a {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--aavni-text-muted);
+  transition: color 0.22s ease;
+}
+
+body.home .aavni-footer-links a:hover {
+  color: var(--aavni-terracotta);
+  padding-left: 0;
+}
+
+body.home #aavniFooterNewsletter input[type="email"] {
+  border-color: #DED6C9 !important;
+  border-radius: 6px !important;
+  background-color: var(--aavni-bg);
+}
+
+body.home #aavniFooterNewsletter button {
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+}
+
+body.home .aavni-footer-bottom {
+  border-top: 1px solid var(--aavni-border-light);
+  padding: 20px 0;
+  font-size: 12.5px;
+  color: var(--aavni-text-subtle);
+}
+
+/* Responsive Refinements (Homepage Only) */
+@media (max-width: 1024px) {
+  body.home .aavni-category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  body.home main#primary > section.aavni-container {
+    margin-bottom: 42px !important;
+  }
+  body.home .aavni-section-title {
+    font-size: 30px;
+  }
+  body.home .aavni-hero-title {
+    font-size: 36px;
+  }
+  body.home .aavni-brand-story {
+    grid-template-columns: 1fr;
+    padding: 32px;
+    gap: 28px;
+  }
+  body.home .aavni-footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  body.home .aavni-container {
+    padding: 0 16px;
+  }
+  body.home .aavni-header-inner {
+    height: 64px;
+  }
+  body.home main#primary > section.aavni-container {
+    margin-bottom: 36px !important;
+  }
+  body.home .aavni-hero-slider-section {
+    margin-bottom: 32px !important;
+  }
+  body.home .aavni-hero-slide {
+    height: clamp(160px, 34vw, 250px) !important;
+  }
+  body.home .aavni-section-header {
+    margin-bottom: 22px;
+  }
+  body.home .aavni-section-title {
+    font-size: 25px !important;
+  }
+  body.home .aavni-section-desc {
+    font-size: 13.5px;
+  }
+  body.home .aavni-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body.home .aavni-category-grid,
+  body.home .aavni-product-grid {
+    gap: 12px !important;
+    margin-bottom: 24px !important;
+  }
+  body.home .aavni-cat-title {
+    font-size: 16px !important;
+  }
+  body.home .aavni-pcard-content {
+    padding: 10px 8px 8px !important;
+  }
+  body.home .aavni-pcard-title {
+    font-size: 13px !important;
+    height: 36px !important;
+  }
+  body.home .aavni-pcard-price,
+  body.home .aavni-pcard-price ins {
+    font-size: 14px !important;
+  }
+  body.home .aavni-pcard-btn,
+  body.home .aavni-product-card .add_to_cart_button {
+    font-size: 11px !important;
+    padding: 9px 8px !important;
+  }
+  body.home .aavni-brand-story {
+    padding: 24px 18px !important;
+    gap: 20px !important;
+  }
+  body.home .aavni-story-quote {
+    font-size: 22px !important;
+  }
+  body.home .aavni-benefits-strip {
+    padding: 18px 14px !important;
+    gap: 14px !important;
+  }
+  body.home .aavni-newsletter-section {
+    padding: 32px 18px !important;
+  }
+  body.home .aavni-newsletter-title {
+    font-size: 25px !important;
+  }
+  body.home .aavni-footer {
+    padding-top: 36px;
+    margin-top: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  body.home .aavni-pcard-title {
+    font-size: 12px !important;
+    height: 34px !important;
+  }
+  body.home .aavni-pcard-price,
+  body.home .aavni-pcard-price ins {
+    font-size: 13px !important;
+  }
+  body.home .aavni-pcard-btn,
+  body.home .aavni-product-card .add_to_cart_button {
+    font-size: 10px !important;
+    padding: 8px 6px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.home *,
+  body.home *::before,
+  body.home *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  body.home .aavni-cat-card:hover,
+  body.home .aavni-product-card:hover,
+  body.home .aavni-cat-card:hover .aavni-cat-img,
+  body.home .aavni-product-card:hover .aavni-pcard-img,
+  body.home .aavni-hero-slide.active .aavni-hero-banner-img {
+    transform: none !important;
+  }
+}
+/* =================== END AAVNI HOMEPAGE VISUAL REDESIGN =================== */
+
+/* ==========================================================================
+   AAVNI MODERN MINIMAL-LUXURY SINGLE PRODUCT REDESIGN (body.single-product)
+   ========================================================================== */
+body.single-product {
+  --aavni-bg: #F8F6F1;
+  --aavni-bg-alt: #EFE9DF;
+  --aavni-card-bg: #FFFFFF;
+  --aavni-text: #292724;
+  --aavni-text-muted: #666057;
+  --aavni-text-subtle: #8C8478;
+  --aavni-gold: #B99A72;
+  --aavni-gold-hover: #9F815B;
+  --aavni-terracotta: #A9634C;
+  --aavni-terracotta-light: #F7EBE7;
+  --aavni-charcoal: #292724;
+  --aavni-border: #E9E2D8;
+  --aavni-border-light: #EFEAE1;
+  --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', 'Urbanist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  background-color: var(--aavni-bg);
+  color: var(--aavni-text);
+  font-family: var(--font-body);
+  overflow-x: clip;
+}
+
+body.single-product #primary.site-main {
+  background-color: var(--aavni-bg);
+  padding: 24px 0 68px !important;
+}
+
+body.single-product .aavni-container {
+  max-width: 1260px;
+  padding: 0 28px;
+}
+
+/* Breadcrumb */
+body.single-product .woocommerce-breadcrumb {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--aavni-text-subtle);
+  margin: 0 0 20px 0;
+  line-height: 1.5;
+}
+
+body.single-product .woocommerce-breadcrumb a {
+  color: var(--aavni-text-muted);
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+body.single-product .woocommerce-breadcrumb a:hover {
+  color: var(--aavni-terracotta);
+}
+
+/* Two-Column Main Grid */
+body.single-product.woocommerce div.product {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr) !important;
+  gap: 36px 52px !important;
+  align-items: start !important;
+  margin-bottom: 36px !important;
+}
+
+body.single-product.woocommerce div.product > .aavni-sp-accordions,
+body.single-product.woocommerce div.product > section.related.products,
+body.single-product.woocommerce div.product > section.up-sells,
+body.single-product.woocommerce div.product > .woocommerce-notices-wrapper {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Left Column: Prominent Uncropped Product Gallery */
+body.single-product.woocommerce div.product div.images {
+  position: sticky;
+  top: 94px;
+}
+
+body.single-product.woocommerce div.product div.images .woocommerce-product-gallery__wrapper {
+  border-radius: 12px;
+  border: 1px solid var(--aavni-border);
+  background: #FFFFFF;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(41, 39, 36, 0.04);
+}
+
+body.single-product.woocommerce div.product div.images .woocommerce-product-gallery__image img {
+  width: 100%;
+  height: auto !important;
+  display: block;
+  transition: opacity 250ms ease;
+}
+
+body.single-product.woocommerce div.product div.images .woocommerce-product-gallery__trigger {
+  top: 14px;
+  right: 14px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid var(--aavni-border) !important;
+  box-shadow: 0 3px 10px rgba(41, 39, 36, 0.08);
+  color: var(--aavni-charcoal) !important;
+  transition: transform 200ms ease, border-color 200ms ease;
+}
+
+body.single-product.woocommerce div.product div.images .woocommerce-product-gallery__trigger:hover {
+  transform: scale(1.06);
+  border-color: var(--aavni-gold) !important;
+}
+
+body.single-product.woocommerce div.product div.images ol.flex-control-thumbs {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 12px 0 0 0 !important;
+  padding: 0 !important;
+}
+
+body.single-product.woocommerce div.product div.images ol.flex-control-thumbs li img {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 8px;
+  border: 1.5px solid var(--aavni-border);
+  opacity: 0.72;
+  transition: opacity 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+body.single-product.woocommerce div.product div.images ol.flex-control-thumbs li img:hover {
+  opacity: 0.95;
+  border-color: var(--aavni-gold);
+}
+
+body.single-product.woocommerce div.product div.images ol.flex-control-thumbs li img.flex-active {
+  opacity: 1;
+  border-color: var(--aavni-terracotta);
+}
+
+/* Right Column: Minimal-Luxury Summary */
+body.single-product.woocommerce div.product div.summary {
+  padding: 2px 0 0 4px !important;
+  font-family: var(--font-body) !important;
+}
+
+body.single-product .summary .aavni-single-meta-row {
+  font-family: var(--font-body) !important;
+  font-size: 11.5px !important;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--aavni-terracotta);
+  margin-bottom: 10px !important;
+}
+
+body.single-product .summary .aavni-single-meta-row a {
+  color: var(--aavni-terracotta);
+  transition: color 200ms ease;
+}
+
+body.single-product .summary .aavni-single-meta-row a:hover {
+  color: var(--aavni-charcoal);
+}
+
+body.single-product .summary .aavni-eyebrow-sep {
+  color: var(--aavni-gold);
+}
+
+body.single-product .summary .product_title {
+  font-family: var(--font-heading) !important;
+  font-size: clamp(28px, 2.5vw, 35px) !important;
+  font-weight: 500 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--aavni-charcoal) !important;
+  margin: 0 0 8px 0 !important;
+}
+
+body.single-product .summary .aavni-sp-subtitle {
+  font-family: var(--font-body) !important;
+  font-size: 14.5px !important;
+  line-height: 1.55 !important;
+  color: var(--aavni-text-muted) !important;
+  margin: 0 0 14px 0 !important;
+}
+
+body.single-product .summary .woocommerce-product-rating {
+  margin: 0 0 14px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--aavni-text-muted);
+}
+
+body.single-product .summary .woocommerce-product-rating .star-rating {
+  color: var(--aavni-gold);
+}
+
+body.single-product .summary > .price,
+body.single-product .summary .woocommerce-variation-price .price {
+  border-bottom: 1px solid var(--aavni-border) !important;
+  padding-bottom: 16px !important;
+  margin: 0 0 16px 0 !important;
+  font-family: var(--font-body) !important;
+  font-size: 26px !important;
+  font-weight: 600 !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.single-product .summary .price ins {
+  color: var(--aavni-charcoal) !important;
+  font-weight: 700 !important;
+}
+
+body.single-product .summary .price del {
+  font-size: 15px !important;
+  color: var(--aavni-text-subtle) !important;
+}
+
+body.single-product .summary .price .aavni-pp-discount {
+  background: var(--aavni-terracotta-light);
+  color: var(--aavni-terracotta);
+  border: 1px solid rgba(169, 99, 76, 0.22);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+body.single-product .summary .ast-stock-detail,
+body.single-product .summary .woocommerce-variation-availability .stock {
+  font-family: var(--font-body) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  margin: 0 0 14px 0 !important;
+}
+
+body.single-product .summary .stock.in-stock {
+  color: #2E6F40 !important;
+}
+
+body.single-product .summary .stock.out-of-stock {
+  color: #A93A2B !important;
+}
+
+/* Size Selection Pills (Simple & Variable) */
+body.single-product .aavni-size-label,
+body.single-product form.variations_form table.variations td.label {
+  font-family: var(--font-body) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.09em;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.single-product .aavni-size-header-row .aavni-size-guide-toggle,
+body.single-product .aavni-size-guide-row .aavni-size-guide-toggle {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--aavni-terracotta);
+  transition: color 200ms ease;
+}
+
+body.single-product .aavni-size-header-row .aavni-size-guide-toggle:hover,
+body.single-product .aavni-size-guide-row .aavni-size-guide-toggle:hover {
+  color: var(--aavni-charcoal);
+}
+
+body.single-product .aavni-size-btn {
+  border: 1px solid #DCD3C7 !important;
+  border-radius: 8px !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: var(--aavni-charcoal) !important;
+  font-family: var(--font-body) !important;
+  box-shadow: none !important;
+  transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease !important;
+}
+
+body.single-product .aavni-size-btn:hover:not(:disabled) {
+  border-color: var(--aavni-charcoal) !important;
+  background-color: var(--aavni-bg) !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.single-product .aavni-size-btn:focus-visible {
+  outline: 2px solid var(--aavni-gold) !important;
+  outline-offset: 2px;
+}
+
+body.single-product .aavni-size-btn.is-active,
+body.single-product .aavni-size-btn.is-active:hover {
+  border-color: var(--aavni-charcoal) !important;
+  background: var(--aavni-charcoal) !important;
+  background-color: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+}
+
+body.single-product .aavni-size-btn.is-active .aavni-size-hint {
+  color: rgba(255, 255, 255, 0.78) !important;
+}
+
+body.single-product .aavni-size-msg {
+  border-left: 3px solid var(--aavni-terracotta);
+  background: var(--aavni-terracotta-light);
+  color: #8C3B24;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Quantity + Add to Bag + Inline Wishlist + Buy Now */
+body.single-product form.cart:not(.variations_form),
+body.single-product .woocommerce-variation-add-to-cart {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  margin: 12px 0 20px 0 !important;
+}
+
+body.single-product form.cart .quantity {
+  order: 1;
+  flex: 0 0 auto;
+}
+
+body.single-product form.cart .quantity .qty {
+  width: 72px;
+  height: 48px;
+  border: 1px solid #D9D0C3;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: var(--aavni-charcoal);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+body.single-product form.cart .quantity .qty:focus {
+  outline: none;
+  border-color: var(--aavni-gold);
+  box-shadow: 0 0 0 3px rgba(185, 154, 114, 0.16);
+}
+
+body.single-product form.cart .single_add_to_cart_button {
+  order: 2;
+  flex: 1 1 180px !important;
+  min-height: 48px !important;
+  border-radius: 8px !important;
+  background: var(--aavni-charcoal) !important;
+  background-color: var(--aavni-charcoal) !important;
+  border: 1px solid var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  box-shadow: none !important;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 200ms ease !important;
+}
+
+body.single-product form.cart .single_add_to_cart_button:hover:not(.disabled) {
+  background: var(--aavni-terracotta) !important;
+  background-color: var(--aavni-terracotta) !important;
+  border-color: var(--aavni-terracotta) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(169, 99, 76, 0.22) !important;
+  transform: translateY(-1px);
+}
+
+body.single-product .summary .aavni-sp-wishlist-btn,
+body.single-product .summary button.aavni-sp-wishlist-btn {
+  order: 3;
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+  border-radius: 8px !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #D9D0C3 !important;
+  box-shadow: none !important;
+  color: var(--aavni-charcoal) !important;
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease !important;
+}
+
+body.single-product .summary .aavni-sp-wishlist-btn:hover,
+body.single-product .summary button.aavni-sp-wishlist-btn:hover {
+  border-color: var(--aavni-terracotta) !important;
+  background-color: var(--aavni-terracotta-light) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+body.single-product .summary .aavni-sp-wishlist-btn svg {
+  width: 19px !important;
+  height: 19px !important;
+  stroke: var(--aavni-charcoal) !important;
+}
+
+body.single-product .summary .aavni-sp-wishlist-btn:hover svg,
+body.single-product .summary .aavni-sp-wishlist-btn.active svg {
+  stroke: var(--aavni-terracotta) !important;
+}
+
+body.single-product .summary .aavni-sp-wishlist-btn.active svg {
+  fill: var(--aavni-terracotta) !important;
+}
+
+body.single-product form.cart #aavniBuyNowBtn,
+body.single-product .aavni-buy-now-btn {
+  order: 4;
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  min-height: 46px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid var(--aavni-charcoal) !important;
+  color: var(--aavni-charcoal) !important;
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  box-shadow: none !important;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease !important;
+}
+
+body.single-product form.cart #aavniBuyNowBtn:hover,
+body.single-product .aavni-buy-now-btn:hover {
+  background: var(--aavni-terracotta) !important;
+  background-color: var(--aavni-terracotta) !important;
+  border-color: var(--aavni-terracotta) !important;
+  color: #FFFFFF !important;
+}
+
+body.single-product .summary .woocommerce-product-details__short-description {
+  font-family: var(--font-body) !important;
+  font-size: 14.5px !important;
+  line-height: 1.65 !important;
+  color: var(--aavni-text-muted) !important;
+  margin: 4px 0 16px 0 !important;
+}
+
+/* Delivery & Payment Card */
+body.single-product .aavni-pp-info {
+  background: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin: 0 0 18px 0;
+}
+
+body.single-product .aavni-pp-info-title {
+  color: var(--aavni-charcoal);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+body.single-product .aavni-pp-info li {
+  border-top: 1px solid var(--aavni-border-light);
+  color: var(--aavni-text-muted);
+}
+
+body.single-product .aavni-pp-info-label {
+  color: var(--aavni-terracotta);
+}
+
+body.single-product .summary .product_meta {
+  border-top: 1px solid var(--aavni-border);
+  color: var(--aavni-text-subtle);
+  font-size: 12.5px;
+}
+
+body.single-product .summary .product_meta a {
+  color: var(--aavni-charcoal);
+  transition: color 200ms ease;
+}
+
+body.single-product .summary .product_meta a:hover {
+  color: var(--aavni-terracotta);
+}
+
+/* Expandable Accordions Below Main Product Section */
+body.single-product .aavni-sp-accordions {
+  background: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(41, 39, 36, 0.03);
+  margin-top: 4px;
+}
+
+body.single-product .aavni-sp-accordion-item {
+  border-bottom: 1px solid var(--aavni-border-light);
+}
+
+body.single-product .aavni-sp-accordion-item:last-child {
+  border-bottom: none;
+}
+
+body.single-product .aavni-sp-accordion-trigger {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 26px;
+  font-family: var(--font-heading);
+  font-size: 21px;
+  font-weight: 600;
+  color: var(--aavni-charcoal);
+  background: #FFFFFF;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+body.single-product .aavni-sp-accordion-trigger::-webkit-details-marker {
+  display: none;
+}
+
+body.single-product .aavni-sp-accordion-trigger:hover {
+  background-color: var(--aavni-bg);
+  color: var(--aavni-terracotta);
+}
+
+body.single-product .aavni-sp-accordion-trigger:focus-visible {
+  outline: 2px solid var(--aavni-gold);
+  outline-offset: -2px;
+}
+
+body.single-product .aavni-sp-accordion-item[open] > .aavni-sp-accordion-trigger {
+  color: var(--aavni-terracotta);
+  background-color: #FCFBF8;
+}
+
+body.single-product .aavni-sp-acc-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--aavni-text-muted);
+  transition: transform 220ms ease, color 200ms ease;
+}
+
+body.single-product .aavni-sp-accordion-item[open] > .aavni-sp-accordion-trigger .aavni-sp-acc-icon {
+  transform: rotate(180deg);
+  color: var(--aavni-terracotta);
+}
+
+body.single-product .aavni-sp-accordion-body {
+  padding: 4px 26px 24px 26px;
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--aavni-text-muted);
+  background: #FFFFFF;
+}
+
+body.single-product .aavni-sp-accordion-item[open] .aavni-sp-accordion-body {
+  animation: aavniSpAccordionOpen 220ms ease;
+}
+
+@keyframes aavniSpAccordionOpen {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+body.single-product .aavni-sp-acc-lead {
+  margin: 0 0 14px 0;
+  color: var(--aavni-text-muted);
+}
+
+body.single-product .aavni-sp-details-list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+body.single-product .aavni-sp-detail-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--aavni-border-light);
+}
+
+body.single-product .aavni-sp-detail-row:last-child {
+  border-bottom: none;
+}
+
+body.single-product .aavni-sp-detail-row dt {
+  font-weight: 600;
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--aavni-charcoal);
+}
+
+body.single-product .aavni-sp-detail-row dd {
+  margin: 0;
+  color: var(--aavni-text-muted);
+}
+
+body.single-product .aavni-sp-detail-row dd a {
+  color: var(--aavni-terracotta);
+}
+
+body.single-product .aavni-sp-wc-attributes {
+  margin-top: 14px;
+}
+
+body.single-product .aavni-sp-acc-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.single-product .aavni-sp-size-table {
+  margin-top: 0;
+  font-size: 13.5px;
+}
+
+body.single-product .aavni-sp-size-table th {
+  background: var(--aavni-bg);
+  color: var(--aavni-charcoal);
+  border-color: var(--aavni-border);
+}
+
+body.single-product .aavni-sp-size-table td {
+  border-color: var(--aavni-border-light);
+}
+
+body.single-product .aavni-sp-policy-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+}
+
+body.single-product .aavni-sp-policy-list li strong {
+  color: var(--aavni-charcoal);
+}
+
+body.single-product .aavni-sp-acc-action-row {
+  margin-top: 14px;
+}
+
+body.single-product .aavni-sp-acc-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--aavni-terracotta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 200ms ease;
+}
+
+body.single-product .aavni-sp-acc-link:hover {
+  color: var(--aavni-charcoal);
+}
+
+body.single-product .aavni-sp-reviews-body .woocommerce-Reviews #respond {
+  background: var(--aavni-bg);
+  border: 1px solid var(--aavni-border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin-top: 16px;
+}
+
+body.single-product .aavni-sp-reviews-body .woocommerce-Reviews #submit {
+  background: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+  border-radius: 6px !important;
+  font-family: var(--font-body) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  transition: background-color 200ms ease !important;
+}
+
+body.single-product .aavni-sp-reviews-body .woocommerce-Reviews #submit:hover {
+  background: var(--aavni-terracotta) !important;
+}
+
+/* Related Products Grid Refinement (Scoped Strictly to Single Product) */
+body.single-product.woocommerce div.product section.related.products,
+body.single-product.woocommerce div.product section.up-sells {
+  margin-top: 12px !important;
+  padding-top: 36px !important;
+  border-top: 1px solid var(--aavni-border) !important;
+}
+
+body.single-product.woocommerce div.product section.related.products > h2,
+body.single-product.woocommerce div.product section.up-sells > h2 {
+  font-family: var(--font-heading) !important;
+  font-size: 32px !important;
+  font-weight: 500 !important;
+  color: var(--aavni-charcoal) !important;
+  margin: 0 0 24px 0 !important;
+}
+
+body.single-product.woocommerce div.product section.related.products ul.products li.product {
+  background: #FFFFFF !important;
+  border: 1px solid var(--aavni-border) !important;
+  border-radius: 10px !important;
+  padding: 12px !important;
+  box-shadow: 0 2px 10px rgba(41, 39, 36, 0.03);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease, border-color 280ms ease !important;
+}
+
+body.single-product.woocommerce div.product section.related.products ul.products li.product:hover {
+  transform: translateY(-4px);
+  border-color: #D7CCBC !important;
+  box-shadow: 0 10px 26px rgba(41, 39, 36, 0.08) !important;
+}
+
+body.single-product.woocommerce div.product section.related.products ul.products li.product .woocommerce-loop-product__title {
+  font-family: var(--font-body) !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.single-product.woocommerce div.product section.related.products ul.products li.product .price {
+  font-family: var(--font-body) !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.single-product.woocommerce div.product section.related.products ul.products li.product .button {
+  background: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+  border-radius: 6px !important;
+  font-family: var(--font-body) !important;
+  font-weight: 500 !important;
+  transition: background-color 220ms ease !important;
+}
+
+body.single-product.woocommerce div.product section.related.products ul.products li.product .button:hover {
+  background: var(--aavni-terracotta) !important;
+}
+
+/* Tablet & Mobile Responsive Single Product */
+@media (max-width: 1024px) {
+  body.single-product.woocommerce div.product {
+    gap: 28px 32px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  body.single-product.woocommerce div.product {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 24px !important;
+  }
+  body.single-product.woocommerce div.product div.images {
+    position: static;
+    width: 100%;
+  }
+  body.single-product.woocommerce div.product div.summary {
+    width: 100%;
+    padding: 0 !important;
+  }
+  body.single-product.woocommerce div.product section.related.products ul.products {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  body.single-product .aavni-container {
+    padding: 0 16px;
+  }
+  body.single-product #primary.site-main {
+    padding: 16px 0 92px !important;
+  }
+  body.single-product .summary .product_title {
+    font-size: 25px !important;
+  }
+  body.single-product .summary > .price,
+  body.single-product .summary .woocommerce-variation-price .price {
+    font-size: 22px !important;
+  }
+  body.single-product.woocommerce div.product div.images ol.flex-control-thumbs {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  body.single-product .aavni-sp-accordion-trigger {
+    padding: 16px 18px;
+    font-size: 19px;
+  }
+  body.single-product .aavni-sp-accordion-body {
+    padding: 4px 18px 20px 18px;
+    font-size: 14px;
+  }
+  body.single-product .aavni-sp-detail-row {
+    grid-template-columns: 90px 1fr;
+    gap: 8px;
+  }
+  body.single-product .aavni-whatsapp-float {
+    bottom: 78px !important;
+    right: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.single-product *,
+  body.single-product *::before,
+  body.single-product *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+/* =================== END AAVNI MODERN SINGLE PRODUCT REDESIGN =================== */
+
+/* ==========================================================================
+   AAVNI COMPLETE WEBSITE-WIDE MINIMAL LUXURY DESIGN SYSTEM UNIFICATION
+   Unified Palette (#F8F6F1, #EFE9DF, #E9E2D8, #FFFFFF, #292724, #666057,
+   #B99A72, #A9634C) + Cormorant Garamond Headings + DM Sans Body/UI
+   Excludes Admin Portal (body.page-id-82) to preserve dedicated admin styles.
+   ========================================================================== */
+body:not(.page-id-82) {
+  --aavni-bg: #F8F6F1;
+  --aavni-bg-alt: #EFE9DF;
+  --aavni-card-bg: #FFFFFF;
+  --aavni-text: #292724;
+  --aavni-text-muted: #666057;
+  --aavni-text-subtle: #8C8478;
+  --aavni-gold: #B99A72;
+  --aavni-gold-hover: #9F815B;
+  --aavni-gold-light: #F4EFE6;
+  --aavni-terracotta: #A9634C;
+  --aavni-terracotta-light: #F7EBE7;
+  --aavni-charcoal: #292724;
+  --aavni-border: #E9E2D8;
+  --aavni-border-light: #EFEAE1;
+  --font-heading: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', 'Urbanist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --shadow-sm: 0 2px 10px rgba(41, 39, 36, 0.03);
+  --shadow-md: 0 10px 26px rgba(41, 39, 36, 0.07);
+  --shadow-lg: 0 16px 38px rgba(41, 39, 36, 0.10);
+
+  background-color: var(--aavni-bg);
+  color: var(--aavni-text);
+  font-family: var(--font-body);
+  line-height: 1.62;
+  overflow-x: clip;
+}
+
+body:not(.page-id-82) h1,
+body:not(.page-id-82) h2,
+body:not(.page-id-82) h3,
+body:not(.page-id-82) .aavni-heading {
+  font-family: var(--font-heading);
+  color: var(--aavni-charcoal);
+  letter-spacing: -0.01em;
+}
+
+body:not(.page-id-82) .aavni-container {
+  max-width: 1260px;
+  padding: 0 28px;
+}
+
+/* Global Breadcrumbs */
+body:not(.page-id-82) .woocommerce-breadcrumb,
+body:not(.page-id-82) nav[aria-label="Breadcrumb"] {
+  font-family: var(--font-body);
+  font-size: 12.5px !important;
+  color: var(--aavni-text-subtle) !important;
+}
+
+body:not(.page-id-82) .woocommerce-breadcrumb a,
+body:not(.page-id-82) nav[aria-label="Breadcrumb"] a {
+  color: var(--aavni-text-muted);
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+body:not(.page-id-82) .woocommerce-breadcrumb a:hover,
+body:not(.page-id-82) nav[aria-label="Breadcrumb"] a:hover {
+  color: var(--aavni-terracotta);
+}
+
+/* --------------------------------------------------------------------------
+   1. Unified Header, Announcement Bar, Dropdown, Modals & Footer
+   -------------------------------------------------------------------------- */
+body:not(.page-id-82) .aavni-announcement-bar {
+  background-color: #292724 !important;
+  color: #F8F6F1 !important;
+  padding: 7px 16px;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  gap: 14px;
+}
+
+body:not(.page-id-82) .aavni-announcement-bar span.highlight {
+  color: #D4B890 !important;
+  font-weight: 600;
+}
+
+body:not(.page-id-82) .aavni-header {
+  background-color: rgba(248, 246, 241, 0.94);
+  border-bottom: 1px solid var(--aavni-border);
+  box-shadow: 0 1px 0 rgba(41, 39, 36, 0.02);
+}
+
+body:not(.page-id-82) .aavni-header-inner {
+  height: 76px;
+}
+
+body:not(.page-id-82) .aavni-brand-name {
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--aavni-charcoal);
+}
+
+body:not(.page-id-82) .aavni-brand-tagline {
+  font-family: var(--font-body);
+  color: var(--aavni-text-subtle);
+  letter-spacing: 0.16em;
+}
+
+body:not(.page-id-82) .aavni-nav-menu {
+  gap: clamp(22px, 2.3vw, 36px);
+}
+
+body:not(.page-id-82) .aavni-nav-item > a,
+body:not(.page-id-82) .aavni-nav-dropdown-trigger {
+  font-family: var(--font-body) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em;
+  color: var(--aavni-charcoal) !important;
+  transition: color 200ms ease;
+}
+
+body:not(.page-id-82) .aavni-nav-item > a:hover,
+body:not(.page-id-82) .aavni-nav-item.current-menu-item > a {
+  color: var(--aavni-terracotta) !important;
+}
+
+body:not(.page-id-82) .aavni-nav-item > a::after,
+body:not(.page-id-82) .aavni-nav-dropdown-trigger::after {
+  background-color: var(--aavni-gold);
+}
+
+body:not(.page-id-82) .aavni-action-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--aavni-charcoal) !important;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+body:not(.page-id-82) .aavni-action-btn:hover {
+  background-color: rgba(233, 226, 216, 0.65) !important;
+  color: var(--aavni-terracotta) !important;
+}
+
+body:not(.page-id-82) .aavni-action-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+body:not(.page-id-82) .aavni-badge-count {
+  background-color: var(--aavni-terracotta);
+  color: #FFFFFF;
+}
+
+/* Global Unified Buttons & Form Controls */
+body:not(.page-id-82) .aavni-btn {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  border-radius: 8px;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 200ms ease;
+}
+
+body:not(.page-id-82) .aavni-btn-primary,
+body:not(.page-id-82) .woocommerce a.button:not(.aavni-btn-outline),
+body:not(.page-id-82) .woocommerce button.button:not(.aavni-btn-outline),
+body:not(.page-id-82) .woocommerce input.button {
+  background-color: var(--aavni-charcoal) !important;
+  border-color: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+  border-radius: 8px !important;
+  font-family: var(--font-body) !important;
+  font-weight: 500 !important;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, box-shadow 220ms ease !important;
+}
+
+body:not(.page-id-82) .aavni-btn-primary:hover,
+body:not(.page-id-82) .woocommerce a.button:not(.aavni-btn-outline):hover,
+body:not(.page-id-82) .woocommerce button.button:not(.aavni-btn-outline):hover,
+body:not(.page-id-82) .woocommerce input.button:hover {
+  background-color: var(--aavni-terracotta) !important;
+  border-color: var(--aavni-terracotta) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(169, 99, 76, 0.2) !important;
+}
+
+body:not(.page-id-82) .aavni-btn-outline {
+  background-color: transparent;
+  border: 1px solid var(--aavni-charcoal);
+  color: var(--aavni-charcoal);
+}
+
+body:not(.page-id-82) .aavni-btn-outline:hover {
+  background-color: var(--aavni-charcoal);
+  border-color: var(--aavni-charcoal);
+  color: #FFFFFF;
+}
+
+/* Search Modal, Cart Drawer, Size Modal & Mobile Drawer */
+body:not(.page-id-82) .aavni-modal-container,
+body:not(.page-id-82) .aavni-cart-drawer,
+body:not(.page-id-82) .aavni-mobile-drawer {
+  background-color: #FFFFFF;
+  color: var(--aavni-charcoal);
+  font-family: var(--font-body);
+}
+
+body:not(.page-id-82) .aavni-search-tag:hover,
+body:not(.page-id-82) .aavni-live-view-all:hover {
+  background: var(--aavni-terracotta);
+  border-color: var(--aavni-terracotta);
+  color: #FFFFFF;
+}
+
+body:not(.page-id-82) .aavni-mobile-bottom-nav {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--aavni-border);
+}
+
+/* Global Footer */
+body:not(.page-id-82) .aavni-footer {
+  background-color: #FFFFFF;
+  border-top: 1px solid var(--aavni-border);
+  padding-top: 52px;
+  margin-top: 44px;
+  font-family: var(--font-body);
+}
+
+body:not(.page-id-82) .aavni-footer-grid {
+  gap: 40px;
+  margin-bottom: 36px;
+}
+
+body:not(.page-id-82) .aavni-footer-title {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--aavni-charcoal);
+  margin-bottom: 16px;
+}
+
+body:not(.page-id-82) .aavni-footer-links {
+  gap: 10px;
+}
+
+body:not(.page-id-82) .aavni-footer-links a {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--aavni-text-muted);
+  transition: color 200ms ease;
+}
+
+body:not(.page-id-82) .aavni-footer-links a:hover {
+  color: var(--aavni-terracotta);
+  padding-left: 0;
+}
+
+body:not(.page-id-82) #aavniFooterNewsletter input[type="email"] {
+  border-color: #D9D0C3 !important;
+  border-radius: 6px !important;
+  background-color: var(--aavni-bg);
+  color: var(--aavni-charcoal);
+}
+
+body:not(.page-id-82) #aavniFooterNewsletter input[type="email"]:focus {
+  outline: none;
+  border-color: var(--aavni-gold) !important;
+}
+
+body:not(.page-id-82) .aavni-footer-bottom {
+  border-top: 1px solid var(--aavni-border-light);
+  padding: 20px 0;
+  font-size: 12.5px;
+  color: var(--aavni-text-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   2. Shop / All Collections, Category Pages & Search Results (archive/search)
+   -------------------------------------------------------------------------- */
+body.archive.woocommerce #primary.site-main,
+body.search.woocommerce #primary.site-main {
+  background: var(--aavni-bg);
+  padding: 24px 0 68px !important;
+}
+
+body.archive.woocommerce .aavni-category-hero,
+body.search.woocommerce .aavni-category-hero {
+  background: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 12px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.archive.woocommerce .aavni-category-banner-img-box {
+  border-radius: 12px;
+  border: 1px solid var(--aavni-border);
+  background: var(--aavni-bg-alt);
+  box-shadow: var(--shadow-sm);
+}
+
+body.archive.woocommerce .aavni-category-nav-bar {
+  border-bottom: 1px solid var(--aavni-border);
+  padding-bottom: 18px;
+}
+
+body.archive.woocommerce .aavni-category-page-title,
+body.search.woocommerce .aavni-category-title {
+  font-family: var(--font-heading) !important;
+  font-size: clamp(28px, 3vw, 36px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.archive.woocommerce .aavni-cat-nav-title-group .aavni-cat-badge,
+body.search.woocommerce .aavni-category-hero .aavni-cat-badge {
+  background: var(--aavni-bg);
+  border: 1px solid var(--aavni-border);
+  color: var(--aavni-terracotta);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+body.archive.woocommerce .aavni-category-nav-bar .aavni-chip,
+body.search.woocommerce .aavni-filter-chips .aavni-chip {
+  background: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  color: var(--aavni-charcoal);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 7px 16px;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+body.archive.woocommerce .aavni-category-nav-bar .aavni-chip:hover,
+body.archive.woocommerce .aavni-category-nav-bar .aavni-chip.active,
+body.search.woocommerce .aavni-filter-chips .aavni-chip:hover,
+body.search.woocommerce .aavni-filter-chips .aavni-chip.active {
+  background: var(--aavni-charcoal);
+  border-color: var(--aavni-charcoal);
+  color: #FFFFFF;
+  box-shadow: none;
+}
+
+body.archive.woocommerce .aavni-category-trust-strip {
+  background: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 10px;
+  padding: 18px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Sorting & Result Count Toolbar */
+body.woocommerce .aavni-wc-content-wrapper > .woocommerce-result-count,
+body.woocommerce .woocommerce-result-count {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  color: var(--aavni-text-muted);
+  margin: 0 0 20px 0;
+}
+
+body.woocommerce .woocommerce-ordering select.orderby {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--aavni-charcoal);
+  background-color: #FFFFFF;
+  border: 1px solid #D9D0C3;
+  border-radius: 8px;
+  padding: 9px 32px 9px 14px;
+  cursor: pointer;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+body.woocommerce .woocommerce-ordering select.orderby:focus {
+  outline: none;
+  border-color: var(--aavni-gold);
+  box-shadow: 0 0 0 3px rgba(185, 154, 114, 0.16);
+}
+
+/* Archive & Search Product Cards (Unified Minimal-Luxury Card Styling) */
+body.woocommerce:not(.single-product) ul.products {
+  gap: 22px !important;
+  margin: 20px 0 32px 0 !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product {
+  background: #FFFFFF !important;
+  border: 1px solid var(--aavni-border) !important;
+  border-radius: 10px !important;
+  padding: 12px !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms ease, border-color 280ms ease !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product:hover {
+  transform: translateY(-4px) !important;
+  border-color: #D7CCBC !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product a img {
+  aspect-ratio: 4 / 5 !important;
+  object-fit: cover !important;
+  object-position: center top !important;
+  border-radius: 8px !important;
+  margin-bottom: 10px !important;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product:hover a img {
+  transform: scale(1.04) !important;
+}
+
+/* Keep thumbnail hover clean by hiding Astra overlapping bag badge on thumbnails */
+body.woocommerce:not(.single-product) ul.products li.product .ast-on-card-button {
+  display: none !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .aavni-card-badge-container {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 5;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .aavni-badge-discount {
+  background: var(--aavni-terracotta) !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-body);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(41, 39, 36, 0.14);
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .aavni-badge-bestseller {
+  background: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .ast-woo-product-category {
+  font-family: var(--font-body) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase;
+  color: var(--aavni-terracotta) !important;
+  margin-bottom: 4px !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .woocommerce-loop-product__title {
+  font-family: var(--font-body) !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  color: var(--aavni-charcoal) !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  margin: 2px 0 8px 0 !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product:hover .woocommerce-loop-product__title {
+  color: var(--aavni-terracotta) !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .price {
+  font-family: var(--font-body) !important;
+  font-size: 16.5px !important;
+  font-weight: 600 !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .price ins {
+  color: var(--aavni-charcoal) !important;
+  font-weight: 700 !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .price del {
+  color: var(--aavni-text-subtle) !important;
+  font-size: 13px !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .button {
+  background: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+  font-family: var(--font-body) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  border-radius: 6px !important;
+  padding: 11px 14px !important;
+  margin-top: 12px !important;
+  transition: background-color 220ms ease, transform 200ms ease, box-shadow 220ms ease !important;
+}
+
+body.woocommerce:not(.single-product) ul.products li.product .button:hover {
+  background: var(--aavni-terracotta) !important;
+  color: #FFFFFF !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 5px 14px rgba(169, 99, 76, 0.22) !important;
+}
+
+/* Pagination */
+body.woocommerce nav.woocommerce-pagination {
+  margin: 28px 0 12px 0;
+  text-align: center;
+}
+
+body.woocommerce nav.woocommerce-pagination ul.page-numbers {
+  display: inline-flex;
+  gap: 8px;
+  border: none !important;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+body.woocommerce nav.woocommerce-pagination ul.page-numbers li {
+  border: none !important;
+  margin: 0;
+}
+
+body.woocommerce nav.woocommerce-pagination ul.page-numbers li a,
+body.woocommerce nav.woocommerce-pagination ul.page-numbers li span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--aavni-border);
+  background: #FFFFFF;
+  color: var(--aavni-charcoal);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+body.woocommerce nav.woocommerce-pagination ul.page-numbers li a:hover {
+  background: var(--aavni-bg-alt);
+  border-color: var(--aavni-gold);
+  color: var(--aavni-terracotta);
+}
+
+body.woocommerce nav.woocommerce-pagination ul.page-numbers li span.current {
+  background: var(--aavni-charcoal) !important;
+  border-color: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+}
+
+/* Category Editorial Guide Cards (Long Kurti page etc.) */
+body.archive.woocommerce .aavni-category-editorial-guide {
+  background: #FFFFFF;
+  border: 1px solid var(--aavni-border);
+  border-radius: 12px;
+  padding: 40px 36px;
+  margin-top: 36px;
+  box-shadow: var(--shadow-sm);
+}
+
+body.archive.woocommerce .aavni-guide-card {
+  background: var(--aavni-bg);
+  border: 1px solid var(--aavni-border);
+  border-radius: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Cart & Checkout Pages (WooCommerce Blocks + Classic Fallback)
+   -------------------------------------------------------------------------- */
+body.woocommerce-cart #primary.site-main,
+body.woocommerce-checkout #primary.site-main {
+  background: var(--aavni-bg);
+  padding: 28px 0 72px !important;
+}
+
+body.woocommerce-cart .entry-title,
+body.woocommerce-checkout .entry-title {
+  font-family: var(--font-heading) !important;
+  font-size: clamp(30px, 3vw, 38px) !important;
+  font-weight: 500 !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.woocommerce-cart .entry-content,
+body.woocommerce-checkout .entry-content {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+/* WooCommerce Blocks Cart & Checkout Cards */
+body.woocommerce-cart .wc-block-cart,
+body.woocommerce-checkout .wc-block-checkout {
+  font-family: var(--font-body) !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.woocommerce-cart .wp-block-woocommerce-cart-items-block,
+body.woocommerce-cart .wp-block-woocommerce-cart-totals-block,
+body.woocommerce-checkout .wp-block-woocommerce-checkout-fields-block,
+body.woocommerce-checkout .wp-block-woocommerce-checkout-totals-block {
+  background: #FFFFFF !important;
+  border: 1px solid var(--aavni-border) !important;
+  border-radius: 12px !important;
+  padding: 24px 26px !important;
+  box-shadow: var(--shadow-sm);
+}
+
+body.woocommerce-cart .wc-block-cart-item__wrap,
+body.woocommerce-cart .wc-block-components-product-name,
+body.woocommerce-checkout .wc-block-components-checkout-step__heading,
+body.woocommerce-checkout .wc-block-components-title {
+  font-family: var(--font-body);
+  color: var(--aavni-charcoal) !important;
+}
+
+body.woocommerce-checkout .wc-block-components-checkout-step__heading-content h2,
+body.woocommerce-cart .wp-block-woocommerce-cart-order-summary-heading-block {
+  font-family: var(--font-heading) !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.woocommerce-cart .wc-block-components-button,
+body.woocommerce-checkout .wc-block-components-button,
+body.woocommerce-cart .wc-block-cart__submit-button,
+body.woocommerce-checkout .wc-block-checkout__actions_row .wc-block-components-checkout-place-order-button {
+  background-color: var(--aavni-charcoal) !important;
+  color: #FFFFFF !important;
+  border: 1px solid var(--aavni-charcoal) !important;
+  border-radius: 8px !important;
+  font-family: var(--font-body) !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  padding: 13px 22px !important;
+  transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease !important;
+}
+
+body.woocommerce-cart .wc-block-cart__submit-button:hover,
+body.woocommerce-checkout .wc-block-checkout__actions_row .wc-block-components-checkout-place-order-button:hover {
+  background-color: var(--aavni-terracotta) !important;
+  border-color: var(--aavni-terracotta) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(169, 99, 76, 0.22) !important;
+}
+
+body.woocommerce-cart .wc-block-components-text-input input,
+body.woocommerce-checkout .wc-block-components-text-input input,
+body.woocommerce-checkout .wc-block-components-select select,
+body.woocommerce-checkout .wc-block-components-combobox input,
+body.woocommerce-checkout .wc-block-components-textarea {
+  background-color: #FFFFFF !important;
+  border: 1px solid #D9D0C3 !important;
+  border-radius: 8px !important;
+  color: var(--aavni-charcoal) !important;
+  font-family: var(--font-body) !important;
+}
+
+body.woocommerce-cart .wc-block-components-text-input input:focus,
+body.woocommerce-checkout .wc-block-components-text-input input:focus,
+body.woocommerce-checkout .wc-block-components-select select:focus {
+  border-color: var(--aavni-gold) !important;
+  box-shadow: 0 0 0 3px rgba(185, 154, 114, 0.16) !important;
+}
+
+body.woocommerce-cart .wc-block-cart__empty-cart__title {
+  font-family: var(--font-heading) !important;
+  font-size: 28px !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+/* Soften Checkout Payment Method Badges to Match Minimal-Luxury Palette */
+body:not(.page-id-82) .aavni-chip-upi,
+body:not(.page-id-82) .aavni-tag-upi,
+body:not(.page-id-82) .aavni-chip-cards,
+body:not(.page-id-82) .aavni-tag-cards,
+body:not(.page-id-82) .aavni-chip-nb,
+body:not(.page-id-82) .aavni-tag-nb,
+body:not(.page-id-82) .aavni-chip-wallets,
+body:not(.page-id-82) .aavni-tag-wallets {
+  background: var(--aavni-bg-alt) !important;
+  color: var(--aavni-charcoal) !important;
+  border: 1px solid var(--aavni-border) !important;
+}
+
+body:not(.page-id-82) .aavni-chip-cod {
+  background: var(--aavni-terracotta-light) !important;
+  color: var(--aavni-terracotta) !important;
+  border: 1px solid rgba(169, 99, 76, 0.25) !important;
+}
+
+body:not(.page-id-82) .aavni-payment-desc-box,
+body:not(.page-id-82) .aavni-rzp-block-content,
+body:not(.page-id-82) .aavni-checkout-trust-banner {
+  background: var(--aavni-bg) !important;
+  border-color: var(--aavni-border) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. My Account / Customer Dashboard, Login, Lost Password, Orders & Track
+   -------------------------------------------------------------------------- */
+body.woocommerce-account #primary.site-main {
+  background: var(--aavni-bg);
+}
+
+body.woocommerce-account .aavni-auth-card,
+body.woocommerce-account .aavni-lost-password-wrapper > div {
+  border: 1px solid var(--aavni-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-md) !important;
+}
+
+body.woocommerce-account .aavni-auth-card h2,
+body.woocommerce-account .aavni-lost-password-wrapper h2,
+body.woocommerce-account .aavni-welcome-title,
+body.woocommerce-account .aavni-panel-title {
+  font-family: var(--font-heading) !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.woocommerce-account .aavni-nav-card,
+body.woocommerce-account .aavni-stat-card,
+body.woocommerce-account .aavni-order-item-card,
+body.woocommerce-account .aavni-panel-section,
+body.woocommerce-account .aavni-dashboard-section {
+  background: #FFFFFF !important;
+  border: 1px solid var(--aavni-border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+body.woocommerce-account .aavni-nav-avatar {
+  background: var(--aavni-bg-alt) !important;
+  color: var(--aavni-terracotta) !important;
+  border-color: var(--aavni-border) !important;
+}
+
+body.woocommerce-account .aavni-member-badge {
+  background: var(--aavni-gold-light) !important;
+  color: var(--aavni-gold-hover) !important;
+}
+
+body.woocommerce-account .aavni-nav-item.is-active a.aavni-nav-link,
+body.woocommerce-account .aavni-nav-link:hover {
+  background: var(--aavni-bg-alt) !important;
+  color: var(--aavni-terracotta) !important;
+  border-color: var(--aavni-border) !important;
+}
+
+body.woocommerce-account .aavni-welcome-banner {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EFE9DF 100%) !important;
+  border: 1px solid var(--aavni-border) !important;
+  border-radius: 12px !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.woocommerce-account .aavni-stat-icon-wrapper {
+  background: var(--aavni-bg) !important;
+  border: 1px solid var(--aavni-border) !important;
+  color: var(--aavni-terracotta) !important;
+}
+
+body.woocommerce-account .aavni-stat-link {
+  color: var(--aavni-terracotta) !important;
+}
+
+body.woocommerce-account .aavni-timeline-progress,
+body.woocommerce-account .aavni-timeline-node.is-active .aavni-node-bubble {
+  background: var(--aavni-terracotta) !important;
+  border-color: var(--aavni-terracotta) !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Editorial & Policy Pages (Our Story, Contact, FAQ, Shipping, Size Guide,
+      Privacy Policy, Terms & Conditions, Refund & Returns)
+   -------------------------------------------------------------------------- */
+body.page:not(.home):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account):not(.page-id-82) #primary.site-main {
+  background: var(--aavni-bg);
+  padding: 36px 0 72px !important;
+}
+
+body.page:not(.home):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account):not(.page-id-82) .entry-title,
+body.page:not(.home):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account):not(.page-id-82) .aavni-section-title {
+  font-family: var(--font-heading) !important;
+  font-weight: 500 !important;
+  color: var(--aavni-charcoal) !important;
+}
+
+body.page:not(.home):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account):not(.page-id-82) .entry-content {
+  background: #FFFFFF !important;
+  border: 1px solid var(--aavni-border) !important;
+  border-radius: 12px !important;
+  padding: 40px 44px !important;
+  box-shadow: var(--shadow-sm);
+  color: var(--aavni-text-muted);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+body.page-template-page-contact-us input:focus,
+body.page-template-page-contact-us textarea:focus {
+  outline: none;
+  border-color: var(--aavni-gold) !important;
+  box-shadow: 0 0 0 3px rgba(185, 154, 114, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   6. Website-Wide Tablet & Mobile Responsiveness (1366 / 768 / 390 / 360px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  body:not(.page-id-82) .aavni-footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  body:not(.page-id-82) .aavni-container {
+    padding: 0 16px;
+  }
+  body:not(.page-id-82) .aavni-header-inner {
+    height: 60px !important;
+  }
+  body.woocommerce:not(.single-product) ul.products {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  body.woocommerce:not(.single-product) ul.products li.product {
+    padding: 8px !important;
+  }
+  body.woocommerce-cart .wp-block-woocommerce-cart-items-block,
+  body.woocommerce-cart .wp-block-woocommerce-cart-totals-block,
+  body.woocommerce-checkout .wp-block-woocommerce-checkout-fields-block,
+  body.woocommerce-checkout .wp-block-woocommerce-checkout-totals-block {
+    padding: 18px 14px !important;
+  }
+  body.page:not(.home):not(.woocommerce-cart):not(.woocommerce-checkout):not(.woocommerce-account):not(.page-id-82) .entry-content {
+    padding: 24px 18px !important;
+  }
+  /* Stack inline multi-column grids cleanly on Our Story, Contact Us & Size Guide */
+  body.page-template-page-about-us div[style*="grid-template-columns"],
+  body.page-template-page-contact-us div[style*="grid-template-columns"],
+  body.page-template-page-size-guide div[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+  body.page-template-page-about-us div[style*="padding: 48px"],
+  body.page-template-page-contact-us div[style*="padding: 40px"],
+  body.page-template-page-shipping-policy div[style*="padding: 48px"],
+  body.page-template-page-size-guide div[style*="padding: 40px"] {
+    padding: 22px 18px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:not(.page-id-82) *,
+  body:not(.page-id-82) *::before,
+  body:not(.page-id-82) *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+/* =================== END AAVNI WEBSITE-WIDE DESIGN UNIFICATION =================== */
+
+/* ==========================================================================
+   AAVNI CROSS-DEVICE & MOBILE RESPONSIVE POLISH (320px - 1920px+)
+   ========================================================================== */
+
+/* Size Guide Table Scroll Wrapper (Prevents 574px table overflow on phones) */
+body.page-template-page-size-guide div:has(> table.aavni-size-table) {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+/* Archive / Search Filter Bar Container Safety */
+body.archive.woocommerce .aavni-category-nav-bar,
+body.archive.woocommerce .aavni-cat-nav-title-group,
+body.archive.woocommerce .aavni-wc-content-wrapper,
+body.search.woocommerce .aavni-wc-content-wrapper,
+body.archive.woocommerce .aavni-category-editorial-guide,
+body.archive.woocommerce .aavni-category-banner-wrap,
+body.archive.woocommerce .aavni-category-trust-strip {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+body.single-product .woocommerce-product-gallery,
+body.single-product .woocommerce-product-gallery .flex-viewport {
+  max-width: 100% !important;
+  overflow: hidden !important;
+}
+
+/* Cart & Checkout Blocks Container Safety */
+body.woocommerce-cart .wc-block-cart__main,
+body.woocommerce-cart .wc-block-cart__sidebar,
+body.woocommerce-checkout .wc-block-checkout__main,
+body.woocommerce-checkout .wc-block-checkout__sidebar {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 1024px) {
+  body:not(.page-id-82) .aavni-container {
+    padding: 0 20px;
+  }
+  body.woocommerce:not(.single-product) ul.products {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  body:not(.page-id-82) {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body:not(.page-id-82) .aavni-container {
+    padding: 0 16px !important;
+  }
+  body:not(.page-id-82) .aavni-header-inner {
+    height: 60px !important;
+  }
+  body:not(.page-id-82) .aavni-announcement-bar {
+    white-space: normal !important;
+    flex-wrap: wrap !important;
+    padding: 6px 12px !important;
+    font-size: 11px !important;
+    gap: 4px 8px !important;
+  }
+
+  /* Homepage stacked category info avoids crowding on 2-col mobile cards */
+  body.home .aavni-cat-info {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 3px !important;
+    padding: 10px 12px !important;
+  }
+
+  /* Shop & Category 2-column grid + wrapped filter chips (fixes 431-499px chip overflow) */
+  body.woocommerce:not(.single-product) ul.products {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  body.archive.woocommerce .aavni-filter-chips,
+  body.archive.woocommerce .aavni-category-nav-bar .aavni-filter-chips,
+  body.search.woocommerce .aavni-filter-chips {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow-x: visible !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+  }
+  body.archive.woocommerce .aavni-category-nav-bar .aavni-chip,
+  body.search.woocommerce .aavni-filter-chips .aavni-chip {
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
+  /* Avoid hiding footer text behind sticky mobile bar & WhatsApp button */
+  body:not(.page-id-82) .aavni-footer {
+    padding-bottom: 18px;
+  }
+  body:not(.page-id-82) .aavni-whatsapp-float {
+    bottom: 76px !important;
+    right: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  body.archive.woocommerce .aavni-guide-cards-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  body.archive.woocommerce .aavni-category-editorial-guide {
+    padding: 24px 16px !important;
+  }
+  body.archive.woocommerce .aavni-styling-matrix {
+    padding: 20px 14px !important;
+  }
+  body.woocommerce-account .aavni-addresses-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  body.page-template-page-size-guide .aavni-size-table th,
+  body.page-template-page-size-guide .aavni-size-table td {
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
+    white-space: nowrap;
+  }
+  body.woocommerce-cart .wc-block-cart-item__wrap,
+  body.woocommerce-checkout .wc-block-components-order-summary-item {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px) {
+  body:not(.page-id-82) .aavni-container {
+    padding: 0 12px !important;
+  }
+  body:not(.page-id-82) .aavni-header-inner {
+    height: 56px !important;
+    padding: 0 4px !important;
+  }
+  body:not(.page-id-82) .aavni-brand-name {
+    font-size: 17px !important;
+  }
+
+  /* Shop sorting & pagination full-width friendly */
+  body.woocommerce .woocommerce-ordering {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+  body.woocommerce .woocommerce-ordering select.orderby {
+    width: 100%;
+    max-width: 100%;
+  }
+  body.woocommerce nav.woocommerce-pagination ul.page-numbers {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Single Product Row 1 [Qty + Add to Bag + Wishlist] + Row 2 [Buy Now] fits 320px */
+  body.single-product form.cart .quantity .qty {
+    width: 58px !important;
+    height: 46px !important;
+    min-height: 46px !important;
+  }
+  body.single-product form.cart .single_add_to_cart_button {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 0 10px !important;
+    font-size: 12px !important;
+    letter-spacing: 0.05em !important;
+  }
+  body.single-product .summary .aavni-sp-wishlist-btn,
+  body.single-product .summary button.aavni-sp-wishlist-btn {
+    flex: 0 0 46px !important;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+    max-width: 46px !important;
+    max-height: 46px !important;
+  }
+  body.single-product form.cart #aavniBuyNowBtn,
+  body.single-product .aavni-buy-now-btn {
+    min-height: 44px !important;
+    font-size: 12px !important;
+  }
+
+  body.woocommerce-account .aavni-auth-card,
+  body.woocommerce-account .aavni-lost-password-wrapper > div {
+    padding: 28px 18px !important;
+  }
+  body:not(.page-id-82) div,
+  body:not(.page-id-82) a,
+  body:not(.page-id-82) p {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 400px) {
+  body.home .aavni-cat-title {
+    font-size: 15px !important;
+  }
+  body.home .aavni-story-badges,
+  body.home .aavni-benefits-strip {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  body.home .aavni-hero-slide {
+    height: clamp(130px, 34vw, 190px) !important;
+  }
+  body.single-product .aavni-size-btn {
+    min-width: calc((100% - 24px) / 5);
+    height: 46px;
+    padding: 0 2px;
+  }
+  body.single-product .aavni-size-btn .aavni-size-code {
+    font-size: 13.5px;
+  }
+  body.single-product .aavni-size-btn .aavni-size-hint {
+    font-size: 10px;
+  }
+  body.woocommerce-account .aavni-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+  body.woocommerce-cart .wp-block-woocommerce-cart-items-block,
+  body.woocommerce-cart .wp-block-woocommerce-cart-totals-block,
+  body.woocommerce-checkout .wp-block-woocommerce-checkout-fields-block,
+  body.woocommerce-checkout .wp-block-woocommerce-checkout-totals-block {
+    padding: 16px 12px !important;
+  }
+}
+/* =================== END AAVNI CROSS-DEVICE RESPONSIVE POLISH =================== */

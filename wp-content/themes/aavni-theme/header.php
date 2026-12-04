@@ -57,17 +57,73 @@ if (!empty($announcement['enabled'])) :
                 </div>
             </a>
 
+            <?php
+            $aavni_nav_category_specs = array(
+                'long-kurti'  => 'Long Kurti',
+                'short-kurti' => 'Short Kurti',
+                'tops'        => 'Tops',
+                'nighty'      => 'Nighty',
+                'cort-set'    => 'Cort Set',
+            );
+            $aavni_nav_categories = array();
+            $aavni_has_active_category = false;
+            foreach ($aavni_nav_category_specs as $cat_slug => $fallback_label) {
+                $term = get_term_by('slug', $cat_slug, 'product_cat');
+                if ($term && !is_wp_error($term)) {
+                    $term_link = get_term_link($term, 'product_cat');
+                    if (is_wp_error($term_link)) {
+                        $term_link = home_url('/product-category/' . $cat_slug . '/');
+                    }
+                    $is_cat_active = function_exists('is_product_category') && is_product_category($term->slug);
+                    if ($is_cat_active) {
+                        $aavni_has_active_category = true;
+                    }
+                    $aavni_nav_categories[] = array(
+                        'term_id'   => (int) $term->term_id,
+                        'slug'      => $term->slug,
+                        'label'     => $fallback_label,
+                        'url'       => $term_link,
+                        'is_active' => $is_cat_active,
+                    );
+                } else {
+                    $is_cat_active = function_exists('is_product_category') && is_product_category($cat_slug);
+                    if ($is_cat_active) {
+                        $aavni_has_active_category = true;
+                    }
+                    $aavni_nav_categories[] = array(
+                        'term_id'   => 0,
+                        'slug'      => $cat_slug,
+                        'label'     => $fallback_label,
+                        'url'       => home_url('/product-category/' . $cat_slug . '/'),
+                        'is_active' => $is_cat_active,
+                    );
+                }
+            }
+            $aavni_shop_url = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
+            $aavni_is_shop = function_exists('is_shop') && is_shop();
+            ?>
             <!-- Desktop Navigation -->
             <nav class="aavni-nav" aria-label="Main Navigation">
                 <ul class="aavni-nav-menu">
-                    <li class="aavni-nav-item"><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
-                    <li class="aavni-nav-item"><a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">All Collections</a></li>
-                    <li class="aavni-nav-item"><a href="<?php echo esc_url(home_url('/product-category/long-kurti/')); ?>">Long Kurti</a></li>
-                    <li class="aavni-nav-item"><a href="<?php echo esc_url(home_url('/product-category/short-kurti/')); ?>">Short Kurti</a></li>
-                    <li class="aavni-nav-item"><a href="<?php echo esc_url(home_url('/product-category/tops/')); ?>">Tops</a></li>
-                    <li class="aavni-nav-item"><a href="<?php echo esc_url(home_url('/product-category/nighty/')); ?>">Nighty</a></li>
-                    <li class="aavni-nav-item"><a href="<?php echo esc_url(home_url('/about-us/')); ?>">Our Story</a></li>
-                    <li class="aavni-nav-item"><a href="<?php echo esc_url(home_url('/contact-us/')); ?>">Contact</a></li>
+                    <li class="aavni-nav-item<?php echo is_front_page() ? ' current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/')); ?>">Home</a></li>
+                    <li class="aavni-nav-item<?php echo $aavni_is_shop ? ' current-menu-item' : ''; ?>"><a href="<?php echo esc_url($aavni_shop_url); ?>">All Collections</a></li>
+                    <li class="aavni-nav-item aavni-has-dropdown<?php echo $aavni_has_active_category ? ' current-menu-item' : ''; ?>" id="aavniCategoriesNavItem">
+                        <button type="button" class="aavni-nav-dropdown-trigger" id="aavniCategoriesToggle" aria-expanded="false" aria-haspopup="true" aria-controls="aavniCategoriesDropdown">
+                            <span>Categories</span>
+                            <svg class="aavni-nav-chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                        <ul class="aavni-nav-dropdown" id="aavniCategoriesDropdown" role="menu" aria-label="Product Categories">
+                            <?php foreach ($aavni_nav_categories as $nav_cat) : ?>
+                            <li role="none" class="aavni-nav-dropdown-item<?php echo $nav_cat['is_active'] ? ' is-active' : ''; ?>" data-term-id="<?php echo esc_attr($nav_cat['term_id']); ?>">
+                                <a role="menuitem" href="<?php echo esc_url($nav_cat['url']); ?>"<?php echo $nav_cat['is_active'] ? ' aria-current="page"' : ''; ?>><?php echo esc_html($nav_cat['label']); ?></a>
+                            </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </li>
+                    <li class="aavni-nav-item<?php echo is_page('about-us') ? ' current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/about-us/')); ?>">Our Story</a></li>
+                    <li class="aavni-nav-item<?php echo is_page('contact-us') ? ' current-menu-item' : ''; ?>"><a href="<?php echo esc_url(home_url('/contact-us/')); ?>">Contact</a></li>
                 </ul>
             </nav>
 
@@ -166,39 +222,44 @@ if (!empty($announcement['enabled'])) :
 
     <!-- Mobile Navigation Links -->
     <div class="aavni-mobile-drawer-body">
-        <div class="aavni-mobile-nav-group-title">Curated Categories</div>
         <ul class="aavni-mobile-nav-list">
             <li>
-                <a href="<?php echo esc_url(home_url('/')); ?>">
+                <a href="<?php echo esc_url(home_url('/')); ?>"<?php echo is_front_page() ? ' class="is-active" aria-current="page"' : ''; ?>>
                     <span>Home</span>
                 </a>
             </li>
             <li>
-                <a href="<?php echo esc_url(home_url('/product-category/long-kurti/')); ?>">
-                    <span>Long Kurti</span>
-                    <span class="aavni-mobile-nav-badge bestseller">Bestseller</span>
-                </a>
-            </li>
-            <li>
-                <a href="<?php echo esc_url(home_url('/product-category/short-kurti/')); ?>">
-                    <span>Short Kurti</span>
-                    <span class="aavni-mobile-nav-badge">Trending</span>
-                </a>
-            </li>
-            <li>
-                <a href="<?php echo esc_url(home_url('/product-category/tops/')); ?>">
-                    <span>Tops &amp; Tunics</span>
-                </a>
-            </li>
-            <li>
-                <a href="<?php echo esc_url(home_url('/product-category/nighty/')); ?>">
-                    <span>Nightwear &amp; Loungewear</span>
-                </a>
-            </li>
-            <li>
-                <a href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>">
+                <a href="<?php echo esc_url($aavni_shop_url); ?>"<?php echo $aavni_is_shop ? ' class="is-active" aria-current="page"' : ''; ?>>
                     <span>All Collections</span>
-                    <span class="aavni-mobile-nav-badge">New</span>
+                </a>
+            </li>
+            <li class="aavni-mobile-accordion-item<?php echo $aavni_has_active_category ? ' is-open' : ''; ?>">
+                <button type="button" class="aavni-mobile-accordion-btn" id="aavniMobileCatToggle" aria-expanded="<?php echo $aavni_has_active_category ? 'true' : 'false'; ?>" aria-controls="aavniMobileCatSubmenu">
+                    <span>Categories</span>
+                    <span class="aavni-mobile-accordion-indicator" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </span>
+                </button>
+                <ul class="aavni-mobile-submenu" id="aavniMobileCatSubmenu"<?php echo $aavni_has_active_category ? '' : ' hidden'; ?>>
+                    <?php foreach ($aavni_nav_categories as $nav_cat) : ?>
+                    <li>
+                        <a href="<?php echo esc_url($nav_cat['url']); ?>"<?php echo $nav_cat['is_active'] ? ' class="is-active" aria-current="page"' : ''; ?> data-term-id="<?php echo esc_attr($nav_cat['term_id']); ?>">
+                            <span><?php echo esc_html($nav_cat['label']); ?></span>
+                        </a>
+                    </li>
+                    <?php endforeach; ?>
+                </ul>
+            </li>
+            <li>
+                <a href="<?php echo esc_url(home_url('/about-us/')); ?>"<?php echo is_page('about-us') ? ' class="is-active" aria-current="page"' : ''; ?>>
+                    <span>Our Story</span>
+                </a>
+            </li>
+            <li>
+                <a href="<?php echo esc_url(home_url('/contact-us/')); ?>"<?php echo is_page('contact-us') ? ' class="is-active" aria-current="page"' : ''; ?>>
+                    <span>Contact</span>
                 </a>
             </li>
         </ul>
@@ -206,18 +267,8 @@ if (!empty($announcement['enabled'])) :
         <div class="aavni-mobile-nav-group-title" style="margin-top: 20px;">Customer Service</div>
         <ul class="aavni-mobile-nav-list secondary">
             <li>
-                <a href="<?php echo esc_url(home_url('/about-us/')); ?>">
-                    <span>Our Artisanal Story</span>
-                </a>
-            </li>
-            <li>
                 <a href="<?php echo esc_url(home_url('/size-guide/')); ?>" class="aavni-size-guide-toggle">
                     <span>Size &amp; Fit Guide</span>
-                </a>
-            </li>
-            <li>
-                <a href="<?php echo esc_url(home_url('/contact-us/')); ?>">
-                    <span>Contact Us &amp; Support</span>
                 </a>
             </li>
             <li>

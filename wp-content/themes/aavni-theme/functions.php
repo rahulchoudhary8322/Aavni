@@ -255,7 +255,7 @@ if ( ! function_exists( 'aavni_sv_get_size_terms' ) ) {
 
 	/** Category slugs where sizes are switched on by default in Quick Add. */
 	function aavni_sv_clothing_cat_slugs() {
-		return array( 'long-kurti', 'short-kurti', 'tops', 'nighty' );
+		return array( 'long-kurti', 'short-kurti', 'tops', 'nighty', 'cort-set' );
 	}
 
 	/** Existing global pa_size terms, keyed by size code (S, M, ...) in display order. */
@@ -1338,3 +1338,252 @@ if ( ! function_exists( 'aavni_sp_get_size_choices' ) ) {
 	add_filter( 'woocommerce_add_to_cart_redirect', 'aavni_sp_instant_checkout_redirect', 99 );
 }
 /* ===================== END SIMPLE PRODUCT SIZE SELECTOR ===================== */
+
+/* ==========================================================================
+ * AAVNI MODERN SINGLE PRODUCT ENHANCEMENTS — added 2026-12-04
+ * Scoped strictly to single product pages (is_product()). Preserves all
+ * WooCommerce data, variations, sizes, gallery images, and AJAX cart flow.
+ * ========================================================================== */
+if ( ! function_exists( 'aavni_sp_luxury_init' ) ) {
+
+	/** Use "Add to Bag" wording cleanly on single product pages. */
+	function aavni_sp_add_to_bag_text( $text ) {
+		if ( function_exists( 'is_product' ) && is_product() ) {
+			return __( 'Add to Bag', 'aavni' );
+		}
+		return $text;
+	}
+	add_filter( 'woocommerce_product_single_add_to_cart_text', 'aavni_sp_add_to_bag_text', 20 );
+
+	/** Render wishlist toggle button inside single product actions reusing existing wishlist JS. */
+	function aavni_sp_render_wishlist_button() {
+		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+			return;
+		}
+		global $product;
+		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+		?>
+		<button type="button"
+				class="aavni-wishlist-toggle aavni-sp-wishlist-btn"
+				data-product-id="<?php echo esc_attr( $product->get_id() ); ?>"
+				aria-label="<?php esc_attr_e( 'Add to wishlist', 'aavni' ); ?>"
+				title="<?php esc_attr_e( 'Add to Wishlist', 'aavni' ); ?>">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+			</svg>
+		</button>
+		<?php
+	}
+	add_action( 'woocommerce_after_add_to_cart_button', 'aavni_sp_render_wishlist_button', 20 );
+
+	/** Replace default WooCommerce tabs with clean expandable accordions on single product pages. */
+	function aavni_sp_replace_tabs_with_accordions() {
+		if ( ! function_exists( 'is_product' ) || ! is_product() ) {
+			return;
+		}
+		$priority = has_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs' );
+		if ( false !== $priority ) {
+			remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', $priority );
+		}
+		add_action( 'woocommerce_after_single_product_summary', 'aavni_sp_render_accordions', 10 );
+	}
+	add_action( 'wp', 'aavni_sp_replace_tabs_with_accordions', 25 );
+
+	/** Helper for accordion SVG chevron icon. */
+	function aavni_sp_accordion_chevron() {
+		return '<span class="aavni-sp-acc-icon" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span>';
+	}
+
+	/** Render expandable product information accordions using live store & product data. */
+	function aavni_sp_render_accordions() {
+		global $product;
+		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+
+		$review_count = (int) $product->get_review_count();
+		$sku          = $product->get_sku();
+		$cat_list     = wc_get_product_category_list( $product->get_id(), ', ' );
+		$shipping     = function_exists( 'aavni_pp_shipping_rules' ) ? aavni_pp_shipping_rules() : array( 'free_min' => null, 'flat' => null );
+		$gateways     = ( function_exists( 'WC' ) && WC()->payment_gateways() ) ? WC()->payment_gateways()->payment_gateways() : array();
+		$cod_enabled  = isset( $gateways['cod'] ) && 'yes' === $gateways['cod']->enabled;
+
+		ob_start();
+		the_content();
+		$description_html = trim( ob_get_clean() );
+
+		ob_start();
+		wc_display_product_attributes( $product );
+		$attributes_html = trim( ob_get_clean() );
+		?>
+		<section class="aavni-sp-accordions" id="aavniProductAccordions" aria-label="<?php esc_attr_e( 'Product Details & Policies', 'aavni' ); ?>">
+
+			<!-- 1. Product Description -->
+			<details class="aavni-sp-accordion-item" open>
+				<summary class="aavni-sp-accordion-trigger">
+					<span><?php esc_html_e( 'Product Description', 'aavni' ); ?></span>
+					<?php echo aavni_sp_accordion_chevron(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</summary>
+				<div class="aavni-sp-accordion-body">
+					<?php if ( '' !== $description_html ) : ?>
+						<?php echo $description_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<?php else : ?>
+						<p><?php echo wp_kses_post( $product->get_short_description() ); ?></p>
+					<?php endif; ?>
+				</div>
+			</details>
+
+			<!-- 2. Product Details -->
+			<details class="aavni-sp-accordion-item">
+				<summary class="aavni-sp-accordion-trigger">
+					<span><?php esc_html_e( 'Product Details', 'aavni' ); ?></span>
+					<?php echo aavni_sp_accordion_chevron(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</summary>
+				<div class="aavni-sp-accordion-body">
+					<dl class="aavni-sp-details-list">
+						<?php if ( '' !== $sku ) : ?>
+							<div class="aavni-sp-detail-row">
+								<dt><?php esc_html_e( 'SKU', 'aavni' ); ?></dt>
+								<dd><?php echo esc_html( $sku ); ?></dd>
+							</div>
+						<?php endif; ?>
+						<?php if ( ! empty( $cat_list ) ) : ?>
+							<div class="aavni-sp-detail-row">
+								<dt><?php esc_html_e( 'Category', 'aavni' ); ?></dt>
+								<dd><?php echo wp_kses_post( $cat_list ); ?></dd>
+							</div>
+						<?php endif; ?>
+						<div class="aavni-sp-detail-row">
+							<dt><?php esc_html_e( 'Brand', 'aavni' ); ?></dt>
+							<dd><?php esc_html_e( 'AAVNI (Crafted in Jaipur, India)', 'aavni' ); ?></dd>
+						</div>
+						<div class="aavni-sp-detail-row">
+							<dt><?php esc_html_e( 'Care', 'aavni' ); ?></dt>
+							<dd><?php esc_html_e( 'Gentle hand wash or mild machine wash in cold water; dry inside out in shade.', 'aavni' ); ?></dd>
+						</div>
+					</dl>
+					<?php if ( '' !== $attributes_html ) : ?>
+						<div class="aavni-sp-wc-attributes">
+							<?php echo $attributes_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						</div>
+					<?php endif; ?>
+				</div>
+			</details>
+
+			<!-- 3. Size & Fit -->
+			<details class="aavni-sp-accordion-item">
+				<summary class="aavni-sp-accordion-trigger">
+					<span><?php esc_html_e( 'Size & Fit', 'aavni' ); ?></span>
+					<?php echo aavni_sp_accordion_chevron(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</summary>
+				<div class="aavni-sp-accordion-body">
+					<p class="aavni-sp-acc-lead"><?php esc_html_e( 'All garment measurements are in inches. Pure cotton pieces are tailored with relaxed ease for everyday comfort.', 'aavni' ); ?></p>
+					<div class="aavni-sp-acc-table-wrap">
+						<table class="aavni-size-table aavni-sp-size-table">
+							<thead>
+								<tr>
+									<th><?php esc_html_e( 'Size', 'aavni' ); ?></th>
+									<th><?php esc_html_e( 'Bust (in)', 'aavni' ); ?></th>
+									<th><?php esc_html_e( 'Waist (in)', 'aavni' ); ?></th>
+									<th><?php esc_html_e( 'Hip (in)', 'aavni' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr><td><strong>XS (34)</strong></td><td>34"</td><td>30"</td><td>38"</td></tr>
+								<tr><td><strong>S (36)</strong></td><td>36"</td><td>32"</td><td>40"</td></tr>
+								<tr><td><strong>M (38)</strong></td><td>38"</td><td>34"</td><td>42"</td></tr>
+								<tr><td><strong>L (40)</strong></td><td>40"</td><td>36"</td><td>44"</td></tr>
+								<tr><td><strong>XL (42)</strong></td><td>42"</td><td>38"</td><td>46"</td></tr>
+								<tr><td><strong>XXL (44)</strong></td><td>44"</td><td>40"</td><td>48"</td></tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="aavni-sp-acc-action-row">
+						<a href="#" class="aavni-size-guide-toggle aavni-sp-acc-link"><?php esc_html_e( 'Open Complete Size Guide', 'aavni' ); ?></a>
+					</div>
+				</div>
+			</details>
+
+			<!-- 4. Shipping & Delivery -->
+			<details class="aavni-sp-accordion-item">
+				<summary class="aavni-sp-accordion-trigger">
+					<span><?php esc_html_e( 'Shipping & Delivery', 'aavni' ); ?></span>
+					<?php echo aavni_sp_accordion_chevron(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</summary>
+				<div class="aavni-sp-accordion-body">
+					<ul class="aavni-sp-policy-list">
+						<?php if ( null !== $shipping['free_min'] && $shipping['free_min'] > 0 && function_exists( 'aavni_pp_money' ) ) : ?>
+							<li>
+								<strong><?php esc_html_e( 'Delivery Charges:', 'aavni' ); ?></strong>
+								<?php
+								printf(
+									esc_html__( 'Free delivery on orders of %s and above.', 'aavni' ),
+									esc_html( aavni_pp_money( $shipping['free_min'] ) )
+								);
+								if ( is_numeric( $shipping['flat'] ) && (float) $shipping['flat'] > 0 ) {
+									echo ' ' . sprintf(
+										esc_html__( 'A %s delivery charge applies below that.', 'aavni' ),
+										esc_html( aavni_pp_money( $shipping['flat'] ) )
+									);
+								}
+								?>
+							</li>
+						<?php endif; ?>
+						<li><strong><?php esc_html_e( 'Dispatch:', 'aavni' ); ?></strong> <?php esc_html_e( 'Orders are typically dispatched within 24–48 business hours with tracking shared via SMS & Email.', 'aavni' ); ?></li>
+						<li><strong><?php esc_html_e( 'Estimated Delivery:', 'aavni' ); ?></strong> <?php esc_html_e( '3 to 5 business days depending on serviceable PIN code.', 'aavni' ); ?></li>
+						<?php if ( $cod_enabled ) : ?>
+							<li><strong><?php esc_html_e( 'Payment:', 'aavni' ); ?></strong> <?php esc_html_e( 'Cash on Delivery (COD), UPI, Cards & NetBanking available at checkout.', 'aavni' ); ?></li>
+						<?php endif; ?>
+					</ul>
+					<div class="aavni-sp-acc-action-row">
+						<a href="<?php echo esc_url( home_url( '/shipping-policy/' ) ); ?>" class="aavni-sp-acc-link"><?php esc_html_e( 'View Full Shipping Policy', 'aavni' ); ?></a>
+					</div>
+				</div>
+			</details>
+
+			<!-- 5. Returns & Exchange -->
+			<details class="aavni-sp-accordion-item">
+				<summary class="aavni-sp-accordion-trigger">
+					<span><?php esc_html_e( 'Returns & Exchange', 'aavni' ); ?></span>
+					<?php echo aavni_sp_accordion_chevron(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</summary>
+				<div class="aavni-sp-accordion-body">
+					<ul class="aavni-sp-policy-list">
+						<li><strong><?php esc_html_e( 'Easy 7-Day Exchange:', 'aavni' ); ?></strong> <?php esc_html_e( 'We offer a hassle-free 7-day exchange policy for size mismatches or defects.', 'aavni' ); ?></li>
+						<li><strong><?php esc_html_e( 'Condition:', 'aavni' ); ?></strong> <?php esc_html_e( 'Items must remain unused, unwashed, with original tags and packaging intact.', 'aavni' ); ?></li>
+						<li><strong><?php esc_html_e( 'Support:', 'aavni' ); ?></strong> <?php printf( esc_html__( 'Email %s with your Order ID to initiate an exchange.', 'aavni' ), esc_html( function_exists( 'aavni_get_support_email' ) ? aavni_get_support_email() : 'care@aavniclothing.com' ) ); ?></li>
+					</ul>
+					<div class="aavni-sp-acc-action-row">
+						<a href="<?php echo esc_url( home_url( '/refund_returns/' ) ); ?>" class="aavni-sp-acc-link"><?php esc_html_e( 'View Returns & Exchange Details', 'aavni' ); ?></a>
+					</div>
+				</div>
+			</details>
+
+			<?php if ( comments_open() || $review_count > 0 ) : ?>
+			<!-- 6. Customer Reviews (Preserves real WooCommerce review form & existing reviews) -->
+			<details class="aavni-sp-accordion-item" id="aavniReviewsAccordion"<?php echo $review_count > 0 ? ' open' : ''; ?>>
+				<summary class="aavni-sp-accordion-trigger">
+					<span>
+						<?php
+						printf(
+							/* translators: %d: review count */
+							esc_html__( 'Customer Reviews (%d)', 'aavni' ),
+							$review_count
+						);
+						?>
+					</span>
+					<?php echo aavni_sp_accordion_chevron(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				</summary>
+				<div class="aavni-sp-accordion-body aavni-sp-reviews-body">
+					<?php comments_template(); ?>
+				</div>
+			</details>
+			<?php endif; ?>
+
+		</section>
+		<?php
+	}
+}
+/* ===================== END MODERN SINGLE PRODUCT ENHANCEMENTS ===================== */

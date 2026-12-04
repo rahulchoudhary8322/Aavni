@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function closeAllModalsAndDrawers() {
     if (cartDrawer) cartDrawer.classList.remove('open');
     if (mobileMenu) mobileMenu.classList.remove('open');
+    if (typeof closeDesktopCatDropdown === 'function') closeDesktopCatDropdown(false);
     if (searchModal) {
       searchModal.classList.remove('open');
       if (searchLiveResults) {
@@ -821,6 +822,120 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Start carousel autoplay
     startAutoPlay();
+  }
+
+  /* ==========================================================================
+     NAVBAR CATEGORIES DROPDOWN (DESKTOP) & ACCORDION (MOBILE)
+     ========================================================================== */
+  document.body.classList.add('aavni-nav-js');
+
+  const desktopCatItem = document.getElementById('aavniCategoriesNavItem');
+  const desktopCatToggle = document.getElementById('aavniCategoriesToggle');
+  const desktopCatMenu = document.getElementById('aavniCategoriesDropdown');
+  let desktopCatCloseTimer = null;
+
+  function setDesktopCatOpen(isOpen) {
+    if (!desktopCatItem || !desktopCatToggle) return;
+    desktopCatItem.classList.toggle('is-open', isOpen);
+    desktopCatToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function closeDesktopCatDropdown(restoreFocus) {
+    if (desktopCatCloseTimer) {
+      clearTimeout(desktopCatCloseTimer);
+      desktopCatCloseTimer = null;
+    }
+    setDesktopCatOpen(false);
+    if (restoreFocus && desktopCatToggle) {
+      desktopCatToggle.focus();
+    }
+  }
+
+  if (desktopCatItem && desktopCatToggle && desktopCatMenu) {
+    const desktopMenuLinks = Array.from(desktopCatMenu.querySelectorAll('a[role="menuitem"]'));
+
+    desktopCatItem.addEventListener('mouseenter', function() {
+      if (desktopCatCloseTimer) {
+        clearTimeout(desktopCatCloseTimer);
+        desktopCatCloseTimer = null;
+      }
+      setDesktopCatOpen(true);
+    });
+
+    desktopCatItem.addEventListener('mouseleave', function() {
+      if (desktopCatCloseTimer) clearTimeout(desktopCatCloseTimer);
+      desktopCatCloseTimer = setTimeout(function() {
+        setDesktopCatOpen(false);
+      }, 140);
+    });
+
+    desktopCatToggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const isOpen = desktopCatToggle.getAttribute('aria-expanded') === 'true';
+      setDesktopCatOpen(!isOpen);
+    });
+
+    desktopCatToggle.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setDesktopCatOpen(true);
+        if (desktopMenuLinks.length > 0) {
+          desktopMenuLinks[0].focus();
+        }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const isOpen = desktopCatToggle.getAttribute('aria-expanded') === 'true';
+        setDesktopCatOpen(!isOpen);
+      } else if (e.key === 'Escape') {
+        closeDesktopCatDropdown(true);
+      }
+    });
+
+    desktopCatMenu.addEventListener('keydown', function(e) {
+      const idx = desktopMenuLinks.indexOf(document.activeElement);
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeDesktopCatDropdown(true);
+      } else if (e.key === 'ArrowDown' && desktopMenuLinks.length > 0) {
+        e.preventDefault();
+        desktopMenuLinks[(idx + 1) % desktopMenuLinks.length].focus();
+      } else if (e.key === 'ArrowUp' && desktopMenuLinks.length > 0) {
+        e.preventDefault();
+        desktopMenuLinks[(idx - 1 + desktopMenuLinks.length) % desktopMenuLinks.length].focus();
+      }
+    });
+
+    desktopCatItem.addEventListener('focusout', function(e) {
+      if (e.relatedTarget && !desktopCatItem.contains(e.relatedTarget)) {
+        closeDesktopCatDropdown(false);
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!desktopCatItem.contains(e.target)) {
+        closeDesktopCatDropdown(false);
+      }
+    });
+  }
+
+  const mobileCatToggle = document.getElementById('aavniMobileCatToggle');
+  const mobileCatSubmenu = document.getElementById('aavniMobileCatSubmenu');
+  if (mobileCatToggle && mobileCatSubmenu) {
+    const mobileCatItem = mobileCatToggle.closest('.aavni-mobile-accordion-item');
+    mobileCatToggle.addEventListener('click', function() {
+      const isExpanded = mobileCatToggle.getAttribute('aria-expanded') === 'true';
+      const nextState = !isExpanded;
+      mobileCatToggle.setAttribute('aria-expanded', nextState ? 'true' : 'false');
+      if (nextState) {
+        mobileCatSubmenu.removeAttribute('hidden');
+      } else {
+        mobileCatSubmenu.setAttribute('hidden', '');
+      }
+      if (mobileCatItem) {
+        mobileCatItem.classList.toggle('is-open', nextState);
+      }
+    });
   }
 });
 

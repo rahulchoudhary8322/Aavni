@@ -146,7 +146,34 @@ $is_long_kurti = $current_term && $current_term->slug === 'long-kurti';
                         'Relaxed Fit'        => '?s=relaxed',
                     ),
                 ),
+                'cort-set' => array(
+                    'image'       => $theme_uri . '/assets/images/banners/banner-cort-set.jpg?v=1.1',
+                    'webp'        => $theme_uri . '/assets/images/banners/banner-cort-set.webp?v=1.1',
+                    'badge'       => 'Coordinated Pure Cotton • Effortless Chic',
+                    'title'       => 'CORT SET Collection',
+                    'subtitle'    => 'Matching Two-Piece Sets · Breathable Pure Cotton · Contemporary Tailoring',
+                    'description' => 'Discover our curated pure cotton two-piece Cort Sets featuring tailored tops and matching bottoms, thoughtfully crafted in Jaipur for effortless elegance from workdays to relaxed outings.',
+                    'chips'       => array(
+                        'Two-Piece Sets'     => '?s=cort',
+                        '100% Pure Cotton'   => '?s=cotton',
+                        'Jaipur Prints'      => '?s=jaipur',
+                        'Under ₹999'         => '?max_price=999',
+                        'Everyday Comfort'   => '?s=casual',
+                    ),
+                ),
             );
+
+            // Allow WordPress Media Library category thumbnail override for CORT SET if changed by admin
+            if ($is_cat && $current_term && $current_term->slug === 'cort-set') {
+                $cat_thumb_id = (int) get_term_meta($current_term->term_id, 'thumbnail_id', true);
+                if ($cat_thumb_id > 0) {
+                    $media_url = wp_get_attachment_url($cat_thumb_id);
+                    if ($media_url && basename($media_url) !== 'banner-cort-set.jpg') {
+                        $banner_configs['cort-set']['image'] = $media_url;
+                        $banner_configs['cort-set']['webp']  = '';
+                    }
+                }
+            }
 
             $active_banner = null;
             if (isset($banner_configs[$cat_slug])) {
@@ -159,6 +186,8 @@ $is_long_kurti = $current_term && $current_term->slug === 'long-kurti';
                 $active_banner = $banner_configs['tops'];
             } elseif (strpos($cat_slug, 'night') !== false) {
                 $active_banner = $banner_configs['nighty'];
+            } elseif (strpos($cat_slug, 'cort') !== false || strpos($cat_slug, 'coord') !== false) {
+                $active_banner = $banner_configs['cort-set'];
             } else {
                 $dynamic_chips = array();
                 $all_store_cats = get_terms([

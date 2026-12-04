@@ -842,6 +842,8 @@ class AAVNI_Admin_Products {
                     $cat_code = 'TOP';
                 } elseif (strpos($slug, 'night') !== false) {
                     $cat_code = 'NGT';
+                } elseif (strpos($slug, 'cort') !== false || strpos($slug, 'coord') !== false) {
+                    $cat_code = 'CS';
                 } else {
                     $words = preg_split('/[^a-zA-Z0-9]+/', $term->name);
                     $abbr = '';

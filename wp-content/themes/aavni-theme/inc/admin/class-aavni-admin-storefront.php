@@ -143,6 +143,14 @@ class AAVNI_Admin_Storefront {
                 'image_url'   => $upload_dir['baseurl'] . '/aavni/nightwear-1.jpg',
                 'url'         => home_url('/product-category/nighty/'),
             ],
+            [
+                'id'          => 'cat_5',
+                'title'       => 'Cort Set',
+                'subtitle'    => 'Coordinated Two-Piece',
+                'action_text' => 'Explore →',
+                'image_url'   => self::get_cort_set_card_image($upload_dir['baseurl']),
+                'url'         => self::get_cort_set_category_url(),
+            ],
         ];
 
         $cats = get_option('aavni_homepage_categories', null);
@@ -150,6 +158,45 @@ class AAVNI_Admin_Storefront {
             return $defaults;
         }
         return $cats;
+    }
+
+    /**
+     * Resolve the live WooCommerce Cort Set category URL cleanly
+     */
+    private static function get_cort_set_category_url() {
+        $term = get_term_by('slug', 'cort-set', 'product_cat');
+        if ($term && !is_wp_error($term)) {
+            $link = get_term_link($term, 'product_cat');
+            if (!is_wp_error($link)) {
+                return $link;
+            }
+        }
+        return home_url('/product-category/cort-set/');
+    }
+
+    /**
+     * Resolve the existing Cort Set portrait image without generating or modifying assets
+     */
+    private static function get_cort_set_card_image($baseurl) {
+        $products = get_posts([
+            'post_type'      => 'product',
+            'post_status'    => 'publish',
+            'posts_per_page' => 1,
+            'orderby'        => 'date',
+            'order'          => 'DESC',
+            'tax_query'      => [[
+                'taxonomy' => 'product_cat',
+                'field'    => 'slug',
+                'terms'    => 'cort-set',
+            ]],
+        ]);
+        if (!empty($products)) {
+            $thumb = get_the_post_thumbnail_url($products[0]->ID, 'large');
+            if ($thumb) {
+                return $thumb;
+            }
+        }
+        return $baseurl . '/2026/12/11-819x1024.png';
     }
 
     /**
